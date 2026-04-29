@@ -20,7 +20,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import Reports from "./Reports";
+import Relatorios from "./Relatorios";
 
 const Index = () => {
   const [isAddTransactionOpen, setIsAddTransactionOpen] = useState(false);
@@ -155,7 +155,7 @@ const Index = () => {
         </TabsContent>
 
         <TabsContent value="reports">
-          <Reports />
+          <Relatorios />
         </TabsContent>
       </Tabs>
 

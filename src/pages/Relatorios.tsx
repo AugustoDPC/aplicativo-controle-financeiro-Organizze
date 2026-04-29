@@ -14,33 +14,33 @@ import {
   Tooltip
 } from "recharts";
 
-const Reports = () => {
+const Relatorios = () => {
   const { transactions, summary } = useFinance();
-  const [currentDate, setCurrentDate] = useState(new Date());
+  const [dataAtual, setDataAtual] = useState(new Date());
 
-  const currentMonth = currentDate.toISOString().substring(0, 7);
-  const monthYear = currentDate.toLocaleDateString('pt-BR', { 
+  const mesAtual = dataAtual.toISOString().substring(0, 7);
+  const mesAno = dataAtual.toLocaleDateString('pt-BR', { 
     month: 'long', 
     year: 'numeric' 
   });
 
-  const navigateMonth = (direction: 'prev' | 'next') => {
-    const newDate = new Date(currentDate);
-    if (direction === 'prev') {
-      newDate.setMonth(newDate.getMonth() - 1);
+  const navegarMes = (direcao: 'prev' | 'next') => {
+    const novaData = new Date(dataAtual);
+    if (direcao === 'prev') {
+      novaData.setMonth(novaData.getMonth() - 1);
     } else {
-      newDate.setMonth(newDate.getMonth() + 1);
+      novaData.setMonth(novaData.getMonth() + 1);
     }
-    setCurrentDate(newDate);
+    setDataAtual(novaData);
   };
 
-  // Filter transactions by current month
-  const monthlyTransactions = transactions.filter(t => 
-    t.date.startsWith(currentMonth)
+  // Filtra transações pelo mês atual.
+  const transacoesDoMes = transactions.filter(t => 
+    t.date.startsWith(mesAtual)
   );
 
-  // Calculate expenses by category for the current month
-  const expensesByCategory = monthlyTransactions
+  // Calcula despesas por categoria no mês atual.
+  const despesasPorCategoria = transacoesDoMes
     .filter(t => t.type === 'expense')
     .reduce((acc, transaction) => {
       const existing = acc.find(item => item.categoryId === transaction.categoryId);
@@ -59,8 +59,8 @@ const Reports = () => {
     }, [] as { categoryId: string; categoryName: string; color: string; amount: number }[])
     .sort((a, b) => b.amount - a.amount);
 
-  // Calculate income by category for the current month
-  const incomeByCategory = monthlyTransactions
+  // Calcula receitas por categoria no mês atual.
+  const receitasPorCategoria = transacoesDoMes
     .filter(t => t.type === 'income')
     .reduce((acc, transaction) => {
       acc.push({
@@ -71,8 +71,8 @@ const Reports = () => {
       return acc;
     }, [] as { categoryName: string; amount: number; color: string }[]);
 
-  const totalExpenses = expensesByCategory.reduce((sum, cat) => sum + cat.amount, 0);
-  const totalIncome = incomeByCategory.reduce((sum, cat) => sum + cat.amount, 0);
+  const totalDespesas = despesasPorCategoria.reduce((sum, cat) => sum + cat.amount, 0);
+  const totalReceitas = receitasPorCategoria.reduce((sum, cat) => sum + cat.amount, 0);
 
   return (
     <div>
@@ -82,15 +82,15 @@ const Reports = () => {
           <Button
             variant="ghost"
             size="icon"
-            onClick={() => navigateMonth('prev')}
+            onClick={() => navegarMes('prev')}
           >
             <ChevronLeft className="w-4 h-4" />
           </Button>
-          <span className="font-medium capitalize min-w-32 text-center">{monthYear}</span>
+          <span className="font-medium capitalize min-w-32 text-center">{mesAno}</span>
           <Button
             variant="ghost"
             size="icon"
-            onClick={() => navigateMonth('next')}
+            onClick={() => navegarMes('next')}
           >
             <ChevronRight className="w-4 h-4" />
           </Button>
@@ -98,12 +98,12 @@ const Reports = () => {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* Expenses Section */}
+        {/* Seção de despesas */}
         <div className="bg-white rounded-lg shadow-md p-6">
           <h2 className="text-lg font-semibold mb-4 text-gray-700">Despesas</h2>
           
           <div className="space-y-3 mb-6">
-            {expensesByCategory.map((category) => (
+            {despesasPorCategoria.map((category) => (
               <div key={category.categoryId} className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
                   <div 
@@ -115,19 +115,19 @@ const Reports = () => {
                 <div className="text-right">
                   <div className="font-medium">{formatCurrency(category.amount)}</div>
                   <div className="text-xs text-gray-500">
-                    {totalExpenses > 0 ? ((category.amount / totalExpenses) * 100).toFixed(1) : 0}%
+                    {totalDespesas > 0 ? ((category.amount / totalDespesas) * 100).toFixed(1) : 0}%
                   </div>
                 </div>
               </div>
             ))}
           </div>
 
-          {expensesByCategory.length > 0 && (
+          {despesasPorCategoria.length > 0 && (
             <div className="h-64">
               <ResponsiveContainer width="100%" height="100%">
                 <PieChart>
                   <Pie
-                    data={expensesByCategory}
+                    data={despesasPorCategoria}
                     dataKey="amount"
                     nameKey="categoryName"
                     cx="50%"
@@ -135,7 +135,7 @@ const Reports = () => {
                     innerRadius={40}
                     outerRadius={80}
                   >
-                    {expensesByCategory.map((entry, index) => (
+                    {despesasPorCategoria.map((entry, index) => (
                       <Cell key={`cell-${index}`} fill={entry.color} />
                     ))}
                   </Pie>
@@ -148,17 +148,17 @@ const Reports = () => {
           <div className="mt-4 pt-4 border-t">
             <div className="flex justify-between items-center font-semibold">
               <span>Total</span>
-              <span>R$ {formatCurrency(totalExpenses)}</span>
+              <span>R$ {formatCurrency(totalDespesas)}</span>
             </div>
           </div>
         </div>
 
-        {/* Income Section */}
+        {/* Seção de receitas */}
         <div className="bg-white rounded-lg shadow-md p-6">
           <h2 className="text-lg font-semibold mb-4 text-gray-700">Receitas</h2>
           
           <div className="space-y-3 mb-6">
-            {incomeByCategory.map((income, index) => (
+            {receitasPorCategoria.map((income, index) => (
               <div key={index} className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
                   <div 
@@ -170,19 +170,19 @@ const Reports = () => {
                 <div className="text-right">
                   <div className="font-medium">{formatCurrency(income.amount)}</div>
                   <div className="text-xs text-gray-500">
-                    {totalIncome > 0 ? ((income.amount / totalIncome) * 100).toFixed(1) : 0}%
+                    {totalReceitas > 0 ? ((income.amount / totalReceitas) * 100).toFixed(1) : 0}%
                   </div>
                 </div>
               </div>
             ))}
           </div>
 
-          {incomeByCategory.length > 0 && (
+          {receitasPorCategoria.length > 0 && (
             <div className="h-64">
               <ResponsiveContainer width="100%" height="100%">
                 <PieChart>
                   <Pie
-                    data={incomeByCategory}
+                    data={receitasPorCategoria}
                     dataKey="amount"
                     nameKey="categoryName"
                     cx="50%"
@@ -190,7 +190,7 @@ const Reports = () => {
                     innerRadius={40}
                     outerRadius={80}
                   >
-                    {incomeByCategory.map((entry, index) => (
+                    {receitasPorCategoria.map((entry, index) => (
                       <Cell key={`cell-${index}`} fill={entry.color} />
                     ))}
                   </Pie>
@@ -203,7 +203,7 @@ const Reports = () => {
           <div className="mt-4 pt-4 border-t">
             <div className="flex justify-between items-center font-semibold">
               <span>Total</span>
-              <span>R$ {formatCurrency(totalIncome)}</span>
+              <span>R$ {formatCurrency(totalReceitas)}</span>
             </div>
           </div>
         </div>
@@ -212,4 +212,4 @@ const Reports = () => {
   );
 };
 
-export default Reports;
+export default Relatorios;
