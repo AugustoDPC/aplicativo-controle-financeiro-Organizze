@@ -1,0 +1,218 @@
+import { useState } from "react";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import * as z from "zod";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { useFinance } from "@/contexts/FinanceContext";
+import { Transaction, CategoryType } from "@/types/finance";
+import { getCategoryById } from "@/services/storageService";
+import { useToast } from "@/hooks/use-toast";
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+
+interface EditTransactionFormProps {
+  transaction: Transaction;
+  onClose: () => void;
+}
+
+const formSchema = z.object({
+  description: z.string().min(1, "Descrição é obrigatória"),
+  amount: z.number().positive("Valor deve ser positivo"),
+  date: z.string(),
+  categoryId: z.string(),
+  accountId: z.string(),
+  installments: z.object({
+    total: z.union([z.number().min(1, "Total de parcelas deve ser pelo menos 1"), z.string()]).optional(),
+    current: z.union([z.number().min(1, "Parcela atual deve ser pelo menos 1"), z.string()]).optional(),
+    originalAmount: z.number().optional(),
+    installmentId: z.string().optional(),
+  }).optional(),
+});
+
+export const EditTransactionForm = ({ transaction, onClose }: EditTransactionFormProps) => {
+  const { accounts, updateTransaction, categories, transactions } = useFinance();
+  const { toast } = useToast();
+
+  const form = useForm<z.infer<typeof formSchema>>({
+    resolver: zodResolver(formSchema),
+    defaultValues: {
+      description: transaction.description,
+      amount: transaction.amount,
+      date: transaction.date,
+      categoryId: transaction.categoryId,
+      accountId: transaction.accountId,
+      installments: transaction.installments,
+    },
+  });
+
+  const onSubmit = (values: z.infer<typeof formSchema>) => {
+    try {
+      const updatedTransaction: Transaction = {
+        ...transaction,
+        description: values.description,
+        amount: values.amount,
+        date: values.date,
+        categoryId: values.categoryId as CategoryType,
+        accountId: values.accountId,
+        installments: transaction.installments,
+      };
+
+      updateTransaction(updatedTransaction);
+
+      toast({
+        title: "Sucesso",
+        description: "Transação atualizada com sucesso!",
+      });
+      
+      onClose();
+    } catch (error) {
+      toast({
+        title: "Erro",
+        description: "Erro ao atualizar transação",
+        variant: "destructive",
+      });
+    }
+  };
+
+
+  if (accounts.length === 0) {
+    return (
+      <div className="p-6 text-center">
+        <p className="text-gray-500 mb-4">Você precisa criar uma conta primeiro.</p>
+        <Button onClick={onClose}>Fechar</Button>
+      </div>
+    );
+  }
+
+  return (
+    <div className="p-6">
+      <h2 className="text-lg font-semibold mb-4">Editar Transação</h2>
+      
+      <Form {...form}>
+        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+          <FormField
+            control={form.control}
+            name="description"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Descrição</FormLabel>
+                <FormControl>
+                  <Input placeholder="Digite a descrição" {...field} />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+
+          <FormField
+            control={form.control}
+            name="amount"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Valor</FormLabel>
+                <FormControl>
+                  <Input
+                    type="number"
+                    step="0.01"
+                    placeholder="0.00"
+                    {...field}
+                    onChange={(e) => field.onChange(parseFloat(e.target.value) || 0)}
+                  />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+
+          <FormField
+            control={form.control}
+            name="date"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Data</FormLabel>
+                <FormControl>
+                  <Input type="date" {...field} />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+
+          <FormField
+            control={form.control}
+            name="accountId"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Conta</FormLabel>
+                <Select onValueChange={field.onChange} defaultValue={field.value}>
+                  <FormControl>
+                    <SelectTrigger>
+                      <SelectValue placeholder="Selecione uma conta" />
+                    </SelectTrigger>
+                  </FormControl>
+                  <SelectContent>
+                    {accounts.map((account) => (
+                      <SelectItem key={account.id} value={account.id}>
+                        {account.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+
+          {transaction.type === 'expense' && (
+            <FormField
+              control={form.control}
+              name="categoryId"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Categoria</FormLabel>
+                  <Select onValueChange={field.onChange} defaultValue={field.value}>
+                    <FormControl>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Selecione uma categoria" />
+                      </SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                      {categories.map((category) => (
+                        <SelectItem key={category.id} value={category.id}>
+                          {category.name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+          )}
+
+          {transaction.installments && (
+            <div className="p-3 bg-blue-50 border border-blue-200 rounded-lg">
+              <p className="text-sm text-blue-800">
+                <strong>Parcela:</strong> {transaction.installments.current}/{transaction.installments.total}
+              </p>
+              <p className="text-xs text-blue-600 mt-1">
+                Ao editar esta parcela, todas as parcelas relacionadas serão atualizadas automaticamente.
+              </p>
+            </div>
+          )}
+
+          <div className="flex gap-2 pt-4">
+            <Button type="button" variant="outline" onClick={onClose} className="flex-1">
+              Cancelar
+            </Button>
+            <Button type="submit" className="flex-1">
+              Salvar Alterações
+            </Button>
+          </div>
+        </form>
+      </Form>
+    </div>
+  );
+};
