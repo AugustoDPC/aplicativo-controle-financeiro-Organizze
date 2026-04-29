@@ -1,6 +1,6 @@
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 
-const Transactions = () => {
+const Transacoes = () => {
   return (
     <DashboardLayout>
       <div className="p-6">
@@ -11,4 +11,4 @@ const Transactions = () => {
   );
 };
 
-export default Transactions;
+export default Transacoes;

@@ -31,6 +31,22 @@ import {
 import { useToast } from "@/hooks/use-toast";
 
 interface FinanceContextType {
+  contas: Account[];
+  transacoes: Transaction[];
+  receitasMensais: MonthlyIncome[];
+  categorias: Category[];
+  totalReceitaMensal: number;
+  resumo: {
+    totalReceitas: number;
+    totalDespesas: number;
+    saldoDisponivel: number;
+    despesasPorCategoria: {
+      categoryId: CategoryType;
+      categoryName: string;
+      color: string;
+      amount: number;
+    }[];
+  };
   accounts: Account[];
   transactions: Transaction[];
   monthlyIncomes: MonthlyIncome[];
@@ -70,11 +86,11 @@ interface FinanceContextType {
 const FinanceContext = createContext<FinanceContextType | undefined>(undefined);
 
 export const FinanceProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [accounts, setAccounts] = useState<Account[]>([]);
-  const [transactions, setTransactions] = useState<Transaction[]>([]);
-  const [monthlyIncomes, setMonthlyIncome] = useState<MonthlyIncome[]>([]);
-  const [totalMonthlyIncome, setTotalMonthlyIncome] = useState<number>(0);
-  const [summary, setSummary] = useState({
+  const [contas, setContas] = useState<Account[]>([]);
+  const [transacoes, setTransacoes] = useState<Transaction[]>([]);
+  const [receitasMensais, setReceitasMensais] = useState<MonthlyIncome[]>([]);
+  const [totalReceitaMensal, setTotalReceitaMensal] = useState<number>(0);
+  const [resumo, setResumo] = useState({
     totalIncome: 0,
     totalExpenses: 0,
     availableBalance: 0,
@@ -87,30 +103,30 @@ export const FinanceProvider: React.FC<{ children: React.ReactNode }> = ({ child
   });
   
   const { toast } = useToast();
-  const userEmail = "default_user"; // Use um email padrão
+  const emailUsuario = "default_user"; // Usa um e-mail padrão.
 
-  const refreshData = () => {
-    const accounts = getAccounts(userEmail);
-    const transactions = getTransactions(userEmail);
-    const monthlyIncomes = getMonthlyIncome(userEmail);
-    const totalMonthlyIncome = getTotalMonthlyIncome(userEmail);
-    const summary = getFinancialSummary(userEmail);
+  const atualizarDados = () => {
+    const contas = getAccounts(emailUsuario);
+    const transacoes = getTransactions(emailUsuario);
+    const receitasMensais = getMonthlyIncome(emailUsuario);
+    const totalReceitaMensal = getTotalMonthlyIncome(emailUsuario);
+    const resumo = getFinancialSummary(emailUsuario);
 
-    setAccounts(accounts);
-    setTransactions(transactions);
-    setMonthlyIncome(monthlyIncomes);
-    setTotalMonthlyIncome(totalMonthlyIncome);
-    setSummary(summary);
+    setContas(contas);
+    setTransacoes(transacoes);
+    setReceitasMensais(receitasMensais);
+    setTotalReceitaMensal(totalReceitaMensal);
+    setResumo(resumo);
   };
 
   useEffect(() => {
-    refreshData();
+    atualizarDados();
   }, []);
 
-  const handleAddAccount = (account: Omit<Account, "id">) => {
+  const adicionarConta = (account: Omit<Account, "id">) => {
     try {
-      addAccount(account, userEmail);
-      refreshData();
+      addAccount(account, emailUsuario);
+      atualizarDados();
       toast({
         title: "Conta adicionada",
         description: "A conta foi adicionada com sucesso.",
@@ -124,10 +140,10 @@ export const FinanceProvider: React.FC<{ children: React.ReactNode }> = ({ child
     }
   };
 
-  const handleUpdateAccount = (account: Account) => {
+  const atualizarConta = (account: Account) => {
     try {
-      updateAccount(account, userEmail);
-      refreshData();
+      updateAccount(account, emailUsuario);
+      atualizarDados();
       toast({
         title: "Conta atualizada",
         description: "A conta foi atualizada com sucesso.",
@@ -141,10 +157,10 @@ export const FinanceProvider: React.FC<{ children: React.ReactNode }> = ({ child
     }
   };
 
-  const handleDeleteAccount = (accountId: string) => {
+  const removerConta = (accountId: string) => {
     try {
-      deleteAccount(accountId, userEmail);
-      refreshData();
+      deleteAccount(accountId, emailUsuario);
+      atualizarDados();
       toast({
         title: "Conta removida",
         description: "A conta foi removida com sucesso.",
@@ -158,10 +174,10 @@ export const FinanceProvider: React.FC<{ children: React.ReactNode }> = ({ child
     }
   };
 
-  const handleAddTransaction = (transaction: Omit<Transaction, "id">) => {
+  const adicionarTransacao = (transaction: Omit<Transaction, "id">) => {
     try {
-      addTransaction(transaction, userEmail);
-      refreshData();
+      addTransaction(transaction, emailUsuario);
+      atualizarDados();
       toast({
         title: "Transação adicionada",
         description: "A transação foi adicionada com sucesso.",
@@ -175,7 +191,7 @@ export const FinanceProvider: React.FC<{ children: React.ReactNode }> = ({ child
     }
   };
 
-  const handleAddInstallmentTransaction = (data: {
+  const adicionarTransacaoParcelada = (data: {
     description: string;
     totalAmount: number;
     installments: number;
@@ -184,8 +200,8 @@ export const FinanceProvider: React.FC<{ children: React.ReactNode }> = ({ child
     accountId: string;
   }) => {
     try {
-      addInstallmentTransaction(data, userEmail);
-      refreshData();
+      addInstallmentTransaction(data, emailUsuario);
+      atualizarDados();
       toast({
         title: "Despesa parcelada adicionada",
         description: `${data.installments} parcelas de ${formatCurrency(data.totalAmount / data.installments)} foram criadas.`,
@@ -199,10 +215,10 @@ export const FinanceProvider: React.FC<{ children: React.ReactNode }> = ({ child
     }
   };
 
-  const handleUpdateTransaction = (transaction: Transaction) => {
+  const atualizarTransacao = (transaction: Transaction) => {
     try {
-      updateTransaction(transaction, userEmail);
-      refreshData();
+      updateTransaction(transaction, emailUsuario);
+      atualizarDados();
       toast({
         title: "Transação atualizada",
         description: "A transação foi atualizada com sucesso.",
@@ -216,10 +232,10 @@ export const FinanceProvider: React.FC<{ children: React.ReactNode }> = ({ child
     }
   };
 
-  const handleDeleteTransaction = (transactionId: string) => {
+  const removerTransacao = (transactionId: string) => {
     try {
-      deleteTransaction(transactionId, userEmail);
-      refreshData();
+      deleteTransaction(transactionId, emailUsuario);
+      atualizarDados();
       toast({
         title: "Transação removida",
         description: "A transação foi removida com sucesso.",
@@ -233,10 +249,10 @@ export const FinanceProvider: React.FC<{ children: React.ReactNode }> = ({ child
     }
   };
 
-  const handleAddMonthlyIncome = (income: Omit<MonthlyIncome, "id">) => {
+  const adicionarReceitaMensal = (income: Omit<MonthlyIncome, "id">) => {
     try {
-      addMonthlyIncome(income, userEmail);
-      refreshData();
+      addMonthlyIncome(income, emailUsuario);
+      atualizarDados();
       toast({
         title: "Receita adicionada",
         description: "A receita foi adicionada com sucesso.",
@@ -250,10 +266,10 @@ export const FinanceProvider: React.FC<{ children: React.ReactNode }> = ({ child
     }
   };
 
-  const handleUpdateMonthlyIncome = (income: MonthlyIncome) => {
+  const atualizarReceitaMensal = (income: MonthlyIncome) => {
     try {
-      updateMonthlyIncome(income, userEmail);
-      refreshData();
+      updateMonthlyIncome(income, emailUsuario);
+      atualizarDados();
       toast({
         title: "Receita atualizada",
         description: "A receita foi atualizada com sucesso.",
@@ -267,10 +283,10 @@ export const FinanceProvider: React.FC<{ children: React.ReactNode }> = ({ child
     }
   };
 
-  const handleDeleteMonthlyIncome = (incomeId: string) => {
+  const removerReceitaMensal = (incomeId: string) => {
     try {
-      deleteMonthlyIncome(incomeId, userEmail);
-      refreshData();
+      deleteMonthlyIncome(incomeId, emailUsuario);
+      atualizarDados();
       toast({
         title: "Receita removida",
         description: "A receita foi removida com sucesso.",
@@ -287,23 +303,29 @@ export const FinanceProvider: React.FC<{ children: React.ReactNode }> = ({ child
   return (
     <FinanceContext.Provider
       value={{
-        accounts,
-        transactions,
-        monthlyIncomes,
+        contas,
+        transacoes,
+        receitasMensais,
+        categorias: defaultCategories,
+        totalReceitaMensal,
+        resumo,
+        accounts: contas,
+        transactions: transacoes,
+        monthlyIncomes: receitasMensais,
         categories: defaultCategories,
-        totalMonthlyIncome,
-        summary,
-        addAccount: handleAddAccount,
-        updateAccount: handleUpdateAccount,
-        deleteAccount: handleDeleteAccount,
-        addTransaction: handleAddTransaction,
-        addInstallmentTransaction: handleAddInstallmentTransaction,
-        updateTransaction: handleUpdateTransaction,
-        deleteTransaction: handleDeleteTransaction,
-        addMonthlyIncome: handleAddMonthlyIncome,
-        updateMonthlyIncome: handleUpdateMonthlyIncome,
-        deleteMonthlyIncome: handleDeleteMonthlyIncome,
-        refreshData,
+        totalMonthlyIncome: totalReceitaMensal,
+        summary: resumo,
+        addAccount: adicionarConta,
+        updateAccount: atualizarConta,
+        deleteAccount: removerConta,
+        addTransaction: adicionarTransacao,
+        addInstallmentTransaction: adicionarTransacaoParcelada,
+        updateTransaction: atualizarTransacao,
+        deleteTransaction: removerTransacao,
+        addMonthlyIncome: adicionarReceitaMensal,
+        updateMonthlyIncome: atualizarReceitaMensal,
+        deleteMonthlyIncome: removerReceitaMensal,
+        refreshData: atualizarDados,
       }}
     >
       {children}
@@ -318,6 +340,8 @@ export const useFinance = () => {
   }
   return context;
 };
+
+export const useFinancas = useFinance;
 
 function formatCurrency(amount: number): string {
   return new Intl.NumberFormat('pt-BR', {
