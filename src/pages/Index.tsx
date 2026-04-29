@@ -20,7 +20,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import Reports from "./Reports";
+import Relatorios from "./Relatorios";
 
 const Index = () => {
   const [isAddTransactionOpen, setIsAddTransactionOpen] = useState(false);
@@ -56,7 +56,7 @@ const Index = () => {
               <PlusCircle className="w-4 h-4" />
               Início
             </TabsTrigger>
-            <TabsTrigger value="transactions" className="flex items-center gap-2">
+            <TabsTrigger value="transacoes" className="flex items-center gap-2">
               <List className="w-4 h-4" />
               Lançamentos
             </TabsTrigger>
@@ -100,13 +100,13 @@ const Index = () => {
             <div className="md:col-span-2">
               <div className="grid grid-cols-1 gap-4">
                 <ExpensesByCategory />
-                <RecentTransactions onViewAll={() => setActiveTab("transactions")} />
+                <RecentTransactions onViewAll={() => setActiveTab("transacoes")} />
               </div>
             </div>
           </div>
         </TabsContent>
 
-        <TabsContent value="transactions">
+        <TabsContent value="transacoes">
           <div className="flex justify-between items-center mb-6">
             <div>
               <div className="flex items-center gap-4 mb-2">
@@ -155,7 +155,7 @@ const Index = () => {
         </TabsContent>
 
         <TabsContent value="reports">
-          <Reports />
+          <Relatorios />
         </TabsContent>
       </Tabs>
 

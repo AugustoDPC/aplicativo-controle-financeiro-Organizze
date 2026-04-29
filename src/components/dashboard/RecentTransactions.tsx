@@ -1,5 +1,5 @@
 
-import { useFinance } from "@/contexts/FinanceContext";
+import { useFinancas } from "@/contexts/FinanceContext";
 import { CategoryType, Transaction } from "@/types/finance";
 import { formatCurrency } from "@/utils/formatters";
 import { getCategoryById } from "@/services/storageService";
@@ -24,10 +24,10 @@ interface RecentTransactionsProps {
 }
 
 export const RecentTransactions = ({ onViewAll }: RecentTransactionsProps) => {
-  const { transactions } = useFinance();
+  const { transacoes } = useFinancas();
   
-  // Group installment transactions by installmentId
-  const groupedTransactions = transactions.reduce((acc, transaction) => {
+  // Group installment transacoes by installmentId
+  const groupedTransactions = transacoes.reduce((acc, transaction) => {
     if (transaction.installments && transaction.installments.installmentId) {
       const installmentId = transaction.installments.installmentId;
       if (!acc[installmentId]) {
@@ -44,7 +44,7 @@ export const RecentTransactions = ({ onViewAll }: RecentTransactionsProps) => {
     return acc;
   }, {} as Record<string, Transaction & { isGrouped?: boolean }>);
   
-  // Sort transactions by date (most recent first)
+  // Sort transacoes by date (most recent first)
   const sortedTransactions = Object.values(groupedTransactions)
     .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
     .slice(0, 5); // Take only the 5 most recent

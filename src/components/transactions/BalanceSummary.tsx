@@ -1,5 +1,5 @@
 
-import { useFinance } from "@/contexts/FinanceContext";
+import { useFinancas } from "@/contexts/FinanceContext";
 import { formatCurrency } from "@/utils/formatters";
 import { Card } from "@/components/ui/card";
 
@@ -9,11 +9,11 @@ interface BalanceSummaryProps {
 }
 
 export const BalanceSummary = ({ selectedAccount, currentMonth }: BalanceSummaryProps) => {
-  const { accounts, transactions } = useFinance();
+  const { contas, transacoes } = useFinancas();
 
   const getBalanceInfo = () => {
     // Filtrar transações do mês selecionado
-    const monthTransactions = transactions.filter(t => 
+    const monthTransactions = transacoes.filter(t => 
       t.date.startsWith(currentMonth)
     );
 
@@ -51,7 +51,7 @@ export const BalanceSummary = ({ selectedAccount, currentMonth }: BalanceSummary
       
       const monthBalance = monthIncome - monthExpenses;
       
-      const account = accounts.find(a => a.id === selectedAccount);
+      const account = contas.find(a => a.id === selectedAccount);
       const accountName = account ? account.name : "Conta não encontrada";
       
       return {
