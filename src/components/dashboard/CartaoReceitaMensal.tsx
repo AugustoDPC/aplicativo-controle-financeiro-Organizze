@@ -8,6 +8,7 @@ import { Dialog, DialogContent, DialogTitle, DialogDescription, DialogTrigger } 
 import { FormularioAdicionarReceita } from "../forms/FormularioAdicionarReceita";
 
 export const CartaoReceitaMensal = () => {
+export const CartaoReceitaMensal = () => {
   const { receitasMensais, totalReceitaMensal } = useFinancas();
   const [isAddIncomeOpen, setIsAddIncomeOpen] = useState(false);
 

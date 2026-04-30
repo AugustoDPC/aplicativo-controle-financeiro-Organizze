@@ -33,6 +33,7 @@ const formSchema = z.object({
 });
 
 export const FormularioAdicionarConta = ({ onClose }: FormularioAdicionarContaProps) => {
+export const FormularioAdicionarConta = ({ onClose }: FormularioAdicionarContaProps) => {
   const { addAccount } = useFinancas();
 
   const form = useForm<z.infer<typeof formSchema>>({

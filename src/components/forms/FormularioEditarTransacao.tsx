@@ -32,6 +32,7 @@ const formSchema = z.object({
 });
 
 export const FormularioEditarTransacao = ({ transaction, onClose }: FormularioEditarTransacaoProps) => {
+export const FormularioEditarTransacao = ({ transaction, onClose }: FormularioEditarTransacaoProps) => {
   const { contas, updateTransaction, categorias, transacoes } = useFinancas();
   const { toast } = useToast();
 

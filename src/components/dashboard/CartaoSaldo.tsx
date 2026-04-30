@@ -1,9 +1,11 @@
 
 import { useFinancas } from "@/contexts/FinancasContext";
+import { useFinancas } from "@/contexts/FinancasContext";
 import { formatCurrency } from "@/utils/formatters";
 import { Eye, EyeOff } from "lucide-react";
 import { useState } from "react";
 
+export const CartaoSaldo = () => {
 export const CartaoSaldo = () => {
   const { resumo, transacoes } = useFinancas();
   const [showBalance, setShowBalance] = useState(true);
@@ -19,12 +21,16 @@ export const CartaoSaldo = () => {
     
     // Obtém receitas do mês atual.
     const receitaMensal = transacoes
+    // Obtém receitas do mês atual.
+    const receitaMensal = transacoes
       .filter(transaction => 
         transaction.type === 'income' && 
         transaction.date && transaction.date.startsWith(currentMonth)
       )
       .reduce((total, transaction) => total + transaction.amount, 0);
 
+    // Obtém despesas do mês atual.
+    const despesasMensais = transacoes
     // Obtém despesas do mês atual.
     const despesasMensais = transacoes
       .filter(transaction => 

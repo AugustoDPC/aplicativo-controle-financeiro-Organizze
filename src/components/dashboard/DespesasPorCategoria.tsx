@@ -1,5 +1,6 @@
 
 import { useFinancas } from "@/contexts/FinancasContext";
+import { useFinancas } from "@/contexts/FinancasContext";
 import { CategoryType } from "@/types/finance";
 import { formatCurrency } from "@/utils/formatters";
 import { PieChart, Pie, Cell, ResponsiveContainer, Legend, Tooltip } from "recharts";

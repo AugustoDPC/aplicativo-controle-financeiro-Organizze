@@ -24,6 +24,7 @@ const formSchema = z.object({
 });
 
 export const FormularioAdicionarReceita = ({ onClose }: FormularioAdicionarReceitaProps) => {
+export const FormularioAdicionarReceita = ({ onClose }: FormularioAdicionarReceitaProps) => {
   const { addMonthlyIncome } = useFinancas();
 
   const form = useForm<z.infer<typeof formSchema>>({

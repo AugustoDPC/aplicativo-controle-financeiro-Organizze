@@ -40,6 +40,7 @@ const formSchema = z.object({
 });
 
 export const FormularioAdicionarTransacaoParcelada = ({ onClose }: FormularioAdicionarTransacaoParceladaProps) => {
+export const FormularioAdicionarTransacaoParcelada = ({ onClose }: FormularioAdicionarTransacaoParceladaProps) => {
   const { addInstallmentTransaction, contas } = useFinancas();
 
   const form = useForm<z.infer<typeof formSchema>>({

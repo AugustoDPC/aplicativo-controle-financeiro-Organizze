@@ -1,5 +1,6 @@
 
 import { useFinancas } from "@/contexts/FinancasContext";
+import { useFinancas } from "@/contexts/FinancasContext";
 import { CategoryType } from "@/types/finance";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
@@ -38,6 +39,7 @@ const formSchema = z.object({
   type: z.enum(["income", "expense"]),
 });
 
+export const FormularioAdicionarTransacao = ({ onClose }: FormularioAdicionarTransacaoProps) => {
 export const FormularioAdicionarTransacao = ({ onClose }: FormularioAdicionarTransacaoProps) => {
   const { addTransaction, contas, categorias } = useFinancas();
 
