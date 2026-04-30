@@ -21,7 +21,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 
-interface AddAccountFormProps {
+interface FormularioAdicionarContaProps {
   onClose: () => void;
 }
 
@@ -32,7 +32,11 @@ const formSchema = z.object({
   }),
 });
 
+<<<<<<< HEAD:src/components/forms/FormularioAdicionarConta.tsx
+export const FormularioAdicionarConta = ({ onClose }: FormularioAdicionarContaProps) => {
+=======
 export const AddAccountForm = ({ onClose }: AddAccountFormProps) => {
+>>>>>>> main:src/components/forms/AddAccountForm.tsx
   const { addAccount } = useFinancas();
 
   const form = useForm<z.infer<typeof formSchema>>({

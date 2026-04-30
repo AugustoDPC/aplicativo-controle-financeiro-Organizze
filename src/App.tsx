@@ -8,7 +8,7 @@ import Index from "./pages/Index";
 import Relatorios from "./pages/Relatorios";
 import Perfil from "./pages/Perfil";
 import NaoEncontrado from "./pages/NaoEncontrado";
-import { FinanceProvider } from "./contexts/FinanceContext";
+import { FinanceProvider } from "./contexts/FinancasContext";
 
 const queryClient = new QueryClient();
 

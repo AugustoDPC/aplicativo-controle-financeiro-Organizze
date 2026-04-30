@@ -1,5 +1,5 @@
 
-import { useFinancas } from "@/contexts/FinanceContext";
+import { useFinancas } from "@/contexts/FinancasContext";
 import { CategoryType, Transaction } from "@/types/finance";
 import { formatCurrency } from "@/utils/formatters";
 import { getCategoryById } from "@/services/storageService";
@@ -26,8 +26,8 @@ interface TransacoesRecentesProps {
 export const TransacoesRecentes = ({ onViewAll }: TransacoesRecentesProps) => {
   const { transacoes } = useFinancas();
   
-  // Group installment transacoes by installmentId
-  const groupedTransactions = transacoes.reduce((acc, transaction) => {
+  // Agrupa transações parceladas por installmentId.
+  const transacoesAgrupadas = transacoes.reduce((acc, transaction) => {
     if (transaction.installments && transaction.installments.installmentId) {
       const installmentId = transaction.installments.installmentId;
       if (!acc[installmentId]) {
@@ -44,10 +44,10 @@ export const TransacoesRecentes = ({ onViewAll }: TransacoesRecentesProps) => {
     return acc;
   }, {} as Record<string, Transaction & { isGrouped?: boolean }>);
   
-  // Sort transacoes by date (most recent first)
-  const sortedTransactions = Object.values(groupedTransactions)
+  // Ordena transações por data (mais recentes primeiro).
+  const transacoesOrdenadas = Object.values(transacoesAgrupadas)
     .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
-    .slice(0, 5); // Take only the 5 most recent
+    .slice(0, 5); // Mantém apenas as 5 mais recentes.
     
   const getCategoryIcon = (categoryId: CategoryType) => {
     switch (categoryId) {
@@ -78,7 +78,7 @@ export const TransacoesRecentes = ({ onViewAll }: TransacoesRecentesProps) => {
     }).format(date);
   };
 
-  if (sortedTransactions.length === 0) {
+  if (transacoesOrdenadas.length === 0) {
     return (
       <div className="bg-white rounded-lg shadow-md p-4">
         <h2 className="font-semibold mb-4">Transações recentes</h2>
@@ -93,7 +93,7 @@ export const TransacoesRecentes = ({ onViewAll }: TransacoesRecentesProps) => {
     <div className="bg-white rounded-lg shadow-md p-4">
       <h2 className="font-semibold mb-4">Transações recentes</h2>
       <div className="space-y-4">
-        {sortedTransactions.map((transaction) => {
+        {transacoesOrdenadas.map((transaction) => {
           const category = getCategoryById(transaction.categoryId);
           
           return (

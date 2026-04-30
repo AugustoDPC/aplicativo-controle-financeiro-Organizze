@@ -5,9 +5,13 @@ import { Plus } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle, DialogDescription, DialogTrigger } from "@/components/ui/dialog";
-import { AddIncomeForm } from "../forms/AddIncomeForm";
+import { FormularioAdicionarReceita } from "../forms/FormularioAdicionarReceita";
 
+<<<<<<< HEAD:src/components/dashboard/CartaoReceitaMensal.tsx
+export const CartaoReceitaMensal = () => {
+=======
 export const MonthlyIncomeCard = () => {
+>>>>>>> main:src/components/dashboard/MonthlyIncomeCard.tsx
   const { receitasMensais, totalReceitaMensal } = useFinancas();
   const [isAddIncomeOpen, setIsAddIncomeOpen] = useState(false);
 
@@ -22,7 +26,7 @@ export const MonthlyIncomeCard = () => {
             </Button>
           </DialogTrigger>
           <DialogContent>
-            <AddIncomeForm onClose={() => setIsAddIncomeOpen(false)} />
+            <FormularioAdicionarReceita onClose={() => setIsAddIncomeOpen(false)} />
           </DialogContent>
         </Dialog>
       </div>

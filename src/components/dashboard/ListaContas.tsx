@@ -12,7 +12,7 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { AddAccountForm } from "../forms/AddAccountForm";
+import { FormularioAdicionarConta } from "../forms/FormularioAdicionarConta";
 import { Dialog, DialogContent, DialogTitle, DialogDescription, DialogTrigger } from "@/components/ui/dialog";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
 
@@ -48,7 +48,7 @@ export const ListaContas = () => {
           <DialogContent>
             <DialogTitle>Adicionar Nova Conta</DialogTitle>
             <DialogDescription>Crie uma nova conta para gerenciar suas finanças</DialogDescription>
-            <AddAccountForm onClose={() => setIsAddAccountOpen(false)} />
+            <FormularioAdicionarConta onClose={() => setIsAddAccountOpen(false)} />
           </DialogContent>
         </Dialog>
       </div>

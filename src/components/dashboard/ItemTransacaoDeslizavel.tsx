@@ -21,9 +21,9 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTrigger } from "@/components/ui/dialog";
 import { DialogTitle } from "@/components/ui/dialog";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
-import { EditTransactionForm } from "../forms/EditTransactionForm";
+import { FormularioEditarTransacao } from "../forms/FormularioEditarTransacao";
 
-interface SwipeTransactionItemProps {
+interface ItemTransacaoDeslizavelProps {
   transaction: Transaction;
   accountName: string;
   onEdit: (transaction: Transaction) => void;
@@ -32,14 +32,14 @@ interface SwipeTransactionItemProps {
   setEditingTransaction: (transaction: Transaction | null) => void;
 }
 
-export const SwipeTransactionItem = ({ 
+export const ItemTransacaoDeslizavel = ({ 
   transaction, 
   accountName, 
   onEdit, 
   onDelete,
   editingTransaction,
   setEditingTransaction
-}: SwipeTransactionItemProps) => {
+}: ItemTransacaoDeslizavelProps) => {
   const isMobile = useIsMobile();
   const [swipeOffset, setSwipeOffset] = useState(0);
   const [isDragging, setIsDragging] = useState(false);
@@ -221,7 +221,7 @@ export const SwipeTransactionItem = ({
           <DialogContent className="max-w-md">
             <DialogTitle>Editar Transação</DialogTitle>
             {editingTransaction && (
-              <EditTransactionForm 
+              <FormularioEditarTransacao 
                 transaction={editingTransaction} 
                 onClose={() => setEditingTransaction(null)} 
               />
@@ -293,7 +293,7 @@ export const SwipeTransactionItem = ({
             <DialogContent className="max-w-md">
               <DialogTitle>Editar Transação</DialogTitle>
               {editingTransaction && (
-                <EditTransactionForm 
+                <FormularioEditarTransacao 
                   transaction={editingTransaction} 
                   onClose={() => setEditingTransaction(null)} 
                 />

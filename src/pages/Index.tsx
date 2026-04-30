@@ -1,16 +1,16 @@
 import { useState, useEffect } from "react";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
-import { BalanceCard } from "@/components/dashboard/BalanceCard";
+import { CartaoSaldo } from "@/components/dashboard/CartaoSaldo";
 import { ListaContas } from "@/components/dashboard/ListaContas";
-import { ExpensesByCategory } from "@/components/dashboard/ExpensesByCategory";
+import { DespesasPorCategoria } from "@/components/dashboard/DespesasPorCategoria";
 import { TransacoesRecentes } from "@/components/dashboard/TransacoesRecentes";
 import { ListaTransacoes } from "@/components/dashboard/ListaTransacoes";
 import { FiltroTransacoes } from "@/components/transactions/FiltroTransacoes";
 import { ResumoSaldo } from "@/components/transactions/ResumoSaldo";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
-import { AddTransactionForm } from "@/components/forms/AddTransactionForm";
-import { AddInstallmentTransactionForm } from "@/components/forms/AddInstallmentTransactionForm";
+import { FormularioAdicionarTransacao } from "@/components/forms/FormularioAdicionarTransacao";
+import { FormularioAdicionarTransacaoParcelada } from "@/components/forms/FormularioAdicionarTransacaoParcelada";
 import { PlusCircle, CreditCard, Plus, ChevronLeft, ChevronRight, List, BarChart3 } from "lucide-react";
 import { useIsMobile } from "@/hooks/use-mobile";
 import {
@@ -25,7 +25,7 @@ import Relatorios from "./Relatorios";
 const Index = () => {
   const [isAddTransactionOpen, setIsAddTransactionOpen] = useState(false);
   const [isAddInstallmentOpen, setIsAddInstallmentOpen] = useState(false);
-  const [activeTab, setActiveTab] = useState("dashboard");
+  const [activeTab, setActiveTab] = useState("inicio");
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedAccount, setSelectedAccount] = useState("all");
   const [currentDate, setCurrentDate] = useState(new Date());
@@ -52,7 +52,7 @@ const Index = () => {
       <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
         <div className="flex justify-between items-center mb-6">
           <TabsList className="grid w-auto grid-cols-3">
-            <TabsTrigger value="dashboard" className="flex items-center gap-2">
+            <TabsTrigger value="inicio" className="flex items-center gap-2">
               <PlusCircle className="w-4 h-4" />
               Início
             </TabsTrigger>
@@ -60,7 +60,7 @@ const Index = () => {
               <List className="w-4 h-4" />
               Lançamentos
             </TabsTrigger>
-            <TabsTrigger value="reports" className="flex items-center gap-2">
+            <TabsTrigger value="relatorios" className="flex items-center gap-2">
               <BarChart3 className="w-4 h-4" />
               Relatórios
             </TabsTrigger>
@@ -88,9 +88,9 @@ const Index = () => {
           )}
         </div>
 
-        <TabsContent value="dashboard">
+        <TabsContent value="inicio">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
-            <BalanceCard />
+            <CartaoSaldo />
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -99,7 +99,7 @@ const Index = () => {
             </div>
             <div className="md:col-span-2">
               <div className="grid grid-cols-1 gap-4">
-                <ExpensesByCategory />
+                <DespesasPorCategoria />
                 <TransacoesRecentes onViewAll={() => setActiveTab("transacoes")} />
               </div>
             </div>
@@ -154,12 +154,12 @@ const Index = () => {
           />
         </TabsContent>
 
-        <TabsContent value="reports">
+        <TabsContent value="relatorios">
           <Relatorios />
         </TabsContent>
       </Tabs>
 
-      {isMobile && activeTab === "dashboard" && (
+      {isMobile && activeTab === "inicio" && (
         <div className="fixed bottom-24 right-5 flex flex-col gap-2">
           <Button
             onClick={() => setIsAddInstallmentOpen(true)}
@@ -182,14 +182,14 @@ const Index = () => {
       <Dialog open={isAddTransactionOpen} onOpenChange={setIsAddTransactionOpen}>
         <DialogContent>
           <DialogTitle>Adicionar Transação</DialogTitle>
-          <AddTransactionForm onClose={() => setIsAddTransactionOpen(false)} />
+          <FormularioAdicionarTransacao onClose={() => setIsAddTransactionOpen(false)} />
         </DialogContent>
       </Dialog>
 
       <Dialog open={isAddInstallmentOpen} onOpenChange={setIsAddInstallmentOpen}>
         <DialogContent>
           <DialogTitle>Adicionar Despesa Parcelada</DialogTitle>
-          <AddInstallmentTransactionForm onClose={() => setIsAddInstallmentOpen(false)} />
+          <FormularioAdicionarTransacaoParcelada onClose={() => setIsAddInstallmentOpen(false)} />
         </DialogContent>
       </Dialog>
     </DashboardLayout>

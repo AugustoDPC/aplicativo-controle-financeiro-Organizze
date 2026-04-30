@@ -1,5 +1,9 @@
 
+<<<<<<< HEAD:src/components/forms/FormularioAdicionarTransacao.tsx
+import { useFinancas } from "@/contexts/FinancasContext";
+=======
 import { useFinancas } from "@/contexts/FinanceContext";
+>>>>>>> main:src/components/forms/AddTransactionForm.tsx
 import { CategoryType } from "@/types/finance";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
@@ -25,7 +29,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { defaultCategories } from "@/services/storageService";
 import { format } from "date-fns";
 
-interface AddTransactionFormProps {
+interface FormularioAdicionarTransacaoProps {
   onClose: () => void;
 }
 
@@ -38,7 +42,11 @@ const formSchema = z.object({
   type: z.enum(["income", "expense"]),
 });
 
+<<<<<<< HEAD:src/components/forms/FormularioAdicionarTransacao.tsx
+export const FormularioAdicionarTransacao = ({ onClose }: FormularioAdicionarTransacaoProps) => {
+=======
 export const AddTransactionForm = ({ onClose }: AddTransactionFormProps) => {
+>>>>>>> main:src/components/forms/AddTransactionForm.tsx
   const { addTransaction, contas, categorias } = useFinancas();
 
   const form = useForm<z.infer<typeof formSchema>>({
@@ -56,7 +64,7 @@ export const AddTransactionForm = ({ onClose }: AddTransactionFormProps) => {
   const transactionType = form.watch("type");
 
   const onSubmit = (values: z.infer<typeof formSchema>) => {
-    // Create a transaction object with all required fields explicitly
+    // Cria o objeto de transação com todos os campos obrigatórios explicitamente.
     const transactionData = {
       description: values.description,
       amount: values.amount,

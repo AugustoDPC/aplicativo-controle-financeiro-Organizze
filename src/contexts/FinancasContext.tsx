@@ -30,7 +30,7 @@ import {
 } from "../services/storageService";
 import { useToast } from "@/hooks/use-toast";
 
-interface FinanceContextType {
+interface FinancasContextType {
   contas: Account[];
   transacoes: Transaction[];
   receitasMensais: MonthlyIncome[];
@@ -41,22 +41,6 @@ interface FinanceContextType {
     totalDespesas: number;
     saldoDisponivel: number;
     despesasPorCategoria: {
-      categoryId: CategoryType;
-      categoryName: string;
-      color: string;
-      amount: number;
-    }[];
-  };
-  contas: Account[];
-  transacoes: Transaction[];
-  receitasMensais: MonthlyIncome[];
-  categorias: Category[];
-  totalReceitaMensal: number;
-  resumo: {
-    totalIncome: number;
-    totalExpenses: number;
-    availableBalance: number;
-    expensesByCategory: {
       categoryId: CategoryType;
       categoryName: string;
       color: string;
@@ -83,9 +67,9 @@ interface FinanceContextType {
   refreshData: () => void;
 }
 
-const FinanceContext = createContext<FinanceContextType | undefined>(undefined);
+const FinancasContext = createContext<FinancasContextType | undefined>(undefined);
 
-export const FinanceProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+export const FinancasProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [contas, setContas] = useState<Account[]>([]);
   const [transacoes, setTransacoes] = useState<Transaction[]>([]);
   const [receitasMensais, setReceitasMensais] = useState<MonthlyIncome[]>([]);
@@ -301,7 +285,7 @@ export const FinanceProvider: React.FC<{ children: React.ReactNode }> = ({ child
   };
 
   return (
-    <FinanceContext.Provider
+    <FinancasContext.Provider
       value={{
         contas,
         transacoes,
@@ -323,19 +307,21 @@ export const FinanceProvider: React.FC<{ children: React.ReactNode }> = ({ child
       }}
     >
       {children}
-    </FinanceContext.Provider>
+    </FinancasContext.Provider>
   );
 };
 
-export const useFinance = () => {
-  const context = useContext(FinanceContext);
+export const useFinancas = () => {
+  const context = useContext(FinancasContext);
   if (context === undefined) {
-    throw new Error("useFinance must be used within a FinanceProvider");
+    throw new Error("useFinancas deve ser usado dentro de FinancasProvider");
   }
   return context;
 };
 
-export const useFinancas = useFinance;
+// Alias para compatibilidade retroativa durante a migração.
+export const FinanceProvider = FinancasProvider;
+export const useFinance = useFinancas;
 
 function formatCurrency(amount: number): string {
   return new Intl.NumberFormat('pt-BR', {
