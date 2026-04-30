@@ -1,5 +1,5 @@
 
-import { useFinancas } from "@/contexts/FinanceContext";
+import { useFinancas } from "@/contexts/FinancasContext";
 import { Account } from "@/types/finance";
 import { formatCurrency } from "@/utils/formatters";
 import { 

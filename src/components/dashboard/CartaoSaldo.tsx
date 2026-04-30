@@ -1,18 +1,12 @@
 
-<<<<<<< HEAD:src/components/dashboard/CartaoSaldo.tsx
 import { useFinancas } from "@/contexts/FinancasContext";
-=======
-import { useFinancas } from "@/contexts/FinanceContext";
->>>>>>> main:src/components/dashboard/BalanceCard.tsx
+import { useFinancas } from "@/contexts/FinancasContext";
 import { formatCurrency } from "@/utils/formatters";
 import { Eye, EyeOff } from "lucide-react";
 import { useState } from "react";
 
-<<<<<<< HEAD:src/components/dashboard/CartaoSaldo.tsx
 export const CartaoSaldo = () => {
-=======
-export const BalanceCard = () => {
->>>>>>> main:src/components/dashboard/BalanceCard.tsx
+export const CartaoSaldo = () => {
   const { resumo, transacoes } = useFinancas();
   const [showBalance, setShowBalance] = useState(true);
 
@@ -25,26 +19,20 @@ export const BalanceCard = () => {
     const currentDate = new Date();
     const currentMonth = currentDate.getFullYear() + '-' + String(currentDate.getMonth() + 1).padStart(2, '0');
     
-<<<<<<< HEAD:src/components/dashboard/CartaoSaldo.tsx
     // Obtém receitas do mês atual.
     const receitaMensal = transacoes
-=======
-    // Get income for current month
-    const monthlyIncome = transacoes
->>>>>>> main:src/components/dashboard/BalanceCard.tsx
+    // Obtém receitas do mês atual.
+    const receitaMensal = transacoes
       .filter(transaction => 
         transaction.type === 'income' && 
         transaction.date && transaction.date.startsWith(currentMonth)
       )
       .reduce((total, transaction) => total + transaction.amount, 0);
 
-<<<<<<< HEAD:src/components/dashboard/CartaoSaldo.tsx
     // Obtém despesas do mês atual.
     const despesasMensais = transacoes
-=======
-    // Get expenses for current month
-    const monthlyExpenses = transacoes
->>>>>>> main:src/components/dashboard/BalanceCard.tsx
+    // Obtém despesas do mês atual.
+    const despesasMensais = transacoes
       .filter(transaction => 
         transaction.type === 'expense' && 
         transaction.date && transaction.date.startsWith(currentMonth)

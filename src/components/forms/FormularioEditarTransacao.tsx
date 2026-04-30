@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { useFinancas } from "@/contexts/FinanceContext";
+import { useFinancas } from "@/contexts/FinancasContext";
 import { Transaction, CategoryType } from "@/types/finance";
 import { getCategoryById } from "@/services/storageService";
 import { useToast } from "@/hooks/use-toast";
@@ -31,11 +31,8 @@ const formSchema = z.object({
   }).optional(),
 });
 
-<<<<<<< HEAD:src/components/forms/FormularioEditarTransacao.tsx
 export const FormularioEditarTransacao = ({ transaction, onClose }: FormularioEditarTransacaoProps) => {
-=======
-export const EditTransactionForm = ({ transaction, onClose }: EditTransactionFormProps) => {
->>>>>>> main:src/components/forms/EditTransactionForm.tsx
+export const FormularioEditarTransacao = ({ transaction, onClose }: FormularioEditarTransacaoProps) => {
   const { contas, updateTransaction, categorias, transacoes } = useFinancas();
   const { toast } = useToast();
 

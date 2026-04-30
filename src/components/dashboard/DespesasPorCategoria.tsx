@@ -1,24 +1,14 @@
 
-<<<<<<< HEAD:src/components/dashboard/DespesasPorCategoria.tsx
 import { useFinancas } from "@/contexts/FinancasContext";
-=======
-import { useFinancas } from "@/contexts/FinanceContext";
->>>>>>> main:src/components/dashboard/ExpensesByCategory.tsx
+import { useFinancas } from "@/contexts/FinancasContext";
 import { CategoryType } from "@/types/finance";
 import { formatCurrency } from "@/utils/formatters";
 import { PieChart, Pie, Cell, ResponsiveContainer, Legend, Tooltip } from "recharts";
 
-<<<<<<< HEAD:src/components/dashboard/DespesasPorCategoria.tsx
 export const DespesasPorCategoria = () => {
   const { resumo } = useFinancas();
   
   // Filtra categorias com despesas acima de zero.
-=======
-export const ExpensesByCategory = () => {
-  const { resumo } = useFinancas();
-  
-  // Filter out categorias with zero expenses
->>>>>>> main:src/components/dashboard/ExpensesByCategory.tsx
   const data = resumo.expensesByCategory.filter(cat => cat.amount > 0);
   
   // If no expenses, show a message

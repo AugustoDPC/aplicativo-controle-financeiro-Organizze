@@ -1,5 +1,5 @@
 
-import { useFinancas } from "@/contexts/FinanceContext";
+import { useFinancas } from "@/contexts/FinancasContext";
 import { CategoryType } from "@/types/finance";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
@@ -39,11 +39,8 @@ const formSchema = z.object({
   accountId: z.string().min(1, { message: "Conta é obrigatória" }),
 });
 
-<<<<<<< HEAD:src/components/forms/FormularioAdicionarTransacaoParcelada.tsx
 export const FormularioAdicionarTransacaoParcelada = ({ onClose }: FormularioAdicionarTransacaoParceladaProps) => {
-=======
-export const AddInstallmentTransactionForm = ({ onClose }: AddInstallmentTransactionFormProps) => {
->>>>>>> main:src/components/forms/AddInstallmentTransactionForm.tsx
+export const FormularioAdicionarTransacaoParcelada = ({ onClose }: FormularioAdicionarTransacaoParceladaProps) => {
   const { addInstallmentTransaction, contas } = useFinancas();
 
   const form = useForm<z.infer<typeof formSchema>>({

@@ -1,5 +1,5 @@
 
-import { useFinancas } from "@/contexts/FinanceContext";
+import { useFinancas } from "@/contexts/FinancasContext";
 import { formatCurrency } from "@/utils/formatters";
 import { Plus } from "lucide-react";
 import { useState } from "react";
@@ -7,11 +7,8 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle, DialogDescription, DialogTrigger } from "@/components/ui/dialog";
 import { FormularioAdicionarReceita } from "../forms/FormularioAdicionarReceita";
 
-<<<<<<< HEAD:src/components/dashboard/CartaoReceitaMensal.tsx
 export const CartaoReceitaMensal = () => {
-=======
-export const MonthlyIncomeCard = () => {
->>>>>>> main:src/components/dashboard/MonthlyIncomeCard.tsx
+export const CartaoReceitaMensal = () => {
   const { receitasMensais, totalReceitaMensal } = useFinancas();
   const [isAddIncomeOpen, setIsAddIncomeOpen] = useState(false);
 

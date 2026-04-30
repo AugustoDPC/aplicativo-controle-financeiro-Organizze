@@ -1,6 +1,6 @@
 
 import { useState } from "react";
-import { useFinancas } from "@/contexts/FinanceContext";
+import { useFinancas } from "@/contexts/FinancasContext";
 import { formatCurrency } from "@/utils/formatters";
 import { getCategoryById } from "@/services/storageService";
 import { ChevronLeft, ChevronRight } from "lucide-react";

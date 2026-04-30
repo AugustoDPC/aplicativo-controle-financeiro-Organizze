@@ -1,5 +1,5 @@
 
-import { useFinancas } from "@/contexts/FinanceContext";
+import { useFinancas } from "@/contexts/FinancasContext";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
@@ -32,11 +32,8 @@ const formSchema = z.object({
   }),
 });
 
-<<<<<<< HEAD:src/components/forms/FormularioAdicionarConta.tsx
 export const FormularioAdicionarConta = ({ onClose }: FormularioAdicionarContaProps) => {
-=======
-export const AddAccountForm = ({ onClose }: AddAccountFormProps) => {
->>>>>>> main:src/components/forms/AddAccountForm.tsx
+export const FormularioAdicionarConta = ({ onClose }: FormularioAdicionarContaProps) => {
   const { addAccount } = useFinancas();
 
   const form = useForm<z.infer<typeof formSchema>>({
