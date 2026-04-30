@@ -1,61 +1,61 @@
 
-import { useFinance } from "@/contexts/FinanceContext";
+import { useFinancas } from "@/contexts/FinancasContext";
 import { Transaction } from "@/types/finance";
 import { useState } from "react";
-import { SwipeTransactionItem } from "./SwipeTransactionItem";
+import { ItemTransacaoDeslizavel } from "./ItemTransacaoDeslizavel";
 
-interface TransactionsListProps {
+interface ListaTransacoesProps {
   searchTerm?: string;
   selectedAccount?: string;
   currentMonth?: string;
 }
 
-export const TransactionsList = ({ 
+export const ListaTransacoes = ({ 
   searchTerm = "", 
   selectedAccount = "all", 
   currentMonth 
-}: TransactionsListProps) => {
-  const { transactions, accounts, deleteTransaction } = useFinance();
+}: ListaTransacoesProps) => {
+  const { transacoes, contas, deleteTransaction } = useFinancas();
   const [editingTransaction, setEditingTransaction] = useState<Transaction | null>(null);
   
-  // Filter transactions
-  let filteredTransactions = transactions;
+  // Filtra transações.
+  let transacoesFiltradas = transacoes;
   
-  // Filter by month if specified
+  // Filtra por mês quando informado.
   if (currentMonth) {
-    filteredTransactions = filteredTransactions.filter(t => 
+    transacoesFiltradas = transacoesFiltradas.filter(t => 
       t.date.startsWith(currentMonth)
     );
   }
   
-  // Filter by search term (description or account name)
+  // Filtra por busca (descrição ou nome da conta).
   if (searchTerm) {
-    filteredTransactions = filteredTransactions.filter(t => {
-      const account = accounts.find(a => a.id === t.accountId);
-      const accountName = account ? account.name.toLowerCase() : '';
+    transacoesFiltradas = transacoesFiltradas.filter(t => {
+      const account = contas.find(a => a.id === t.accountId);
+      const nomeConta = account ? account.name.toLowerCase() : '';
       return t.description.toLowerCase().includes(searchTerm.toLowerCase()) ||
-             accountName.includes(searchTerm.toLowerCase());
+             nomeConta.includes(searchTerm.toLowerCase());
     });
   }
   
-  // Filter by account
+  // Filtra por conta.
   if (selectedAccount !== "all") {
-    filteredTransactions = filteredTransactions.filter(t => 
+    transacoesFiltradas = transacoesFiltradas.filter(t => 
       t.accountId === selectedAccount
     );
   }
   
-  // Sort by date (most recent first)
-  const sortedTransactions = filteredTransactions.sort((a, b) => 
+  // Ordena por data (mais recentes primeiro).
+  const transacoesOrdenadas = transacoesFiltradas.sort((a, b) => 
     new Date(b.date).getTime() - new Date(a.date).getTime()
   );
 
-  const getAccountName = (accountId: string) => {
-    const account = accounts.find(a => a.id === accountId);
+  const obterNomeConta = (accountId: string) => {
+    const account = contas.find(a => a.id === accountId);
     return account ? account.name : 'Conta não encontrada';
   };
 
-  if (sortedTransactions.length === 0) {
+  if (transacoesOrdenadas.length === 0) {
     return (
       <div className="text-center text-gray-500 py-8 max-h-96 overflow-y-auto">
         <p>Nenhum lançamento encontrado</p>
@@ -65,14 +65,14 @@ export const TransactionsList = ({
 
   return (
     <div className="space-y-2 max-h-96 overflow-y-auto -mx-4">
-      {sortedTransactions.map((transaction) => {
-        const accountName = getAccountName(transaction.accountId);
+      {transacoesOrdenadas.map((transaction) => {
+        const nomeConta = obterNomeConta(transaction.accountId);
         
         return (
-          <SwipeTransactionItem
+          <ItemTransacaoDeslizavel
             key={transaction.id}
             transaction={transaction}
-            accountName={accountName}
+            nomeConta={nomeConta}
             onEdit={setEditingTransaction}
             onDelete={deleteTransaction}
             editingTransaction={editingTransaction}

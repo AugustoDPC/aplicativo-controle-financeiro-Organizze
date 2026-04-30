@@ -1,14 +1,14 @@
 
-import { useFinance } from "@/contexts/FinanceContext";
+import { useFinancas } from "@/contexts/FinancasContext";
 import { CategoryType } from "@/types/finance";
 import { formatCurrency } from "@/utils/formatters";
 import { PieChart, Pie, Cell, ResponsiveContainer, Legend, Tooltip } from "recharts";
 
-export const ExpensesByCategory = () => {
-  const { summary } = useFinance();
+export const DespesasPorCategoria = () => {
+  const { resumo } = useFinancas();
   
-  // Filter out categories with zero expenses
-  const data = summary.expensesByCategory.filter(cat => cat.amount > 0);
+  // Filtra categorias com despesas acima de zero.
+  const data = resumo.expensesByCategory.filter(cat => cat.amount > 0);
   
   // If no expenses, show a message
   if (data.length === 0) {
