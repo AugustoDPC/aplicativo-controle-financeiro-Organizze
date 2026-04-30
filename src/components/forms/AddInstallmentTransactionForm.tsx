@@ -1,5 +1,5 @@
 
-import { useFinance } from "@/contexts/FinanceContext";
+import { useFinancas } from "@/contexts/FinanceContext";
 import { CategoryType } from "@/types/finance";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
@@ -40,7 +40,7 @@ const formSchema = z.object({
 });
 
 export const AddInstallmentTransactionForm = ({ onClose }: AddInstallmentTransactionFormProps) => {
-  const { addInstallmentTransaction, accounts } = useFinance();
+  const { addInstallmentTransaction, contas } = useFinancas();
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -50,7 +50,7 @@ export const AddInstallmentTransactionForm = ({ onClose }: AddInstallmentTransac
       installments: 1,
       startDate: format(new Date(), "yyyy-MM-dd"),
       categoryId: "other",
-      accountId: accounts.length > 0 ? accounts[0].id : "",
+      accountId: contas.length > 0 ? contas[0].id : "",
     },
   });
 
@@ -72,7 +72,7 @@ export const AddInstallmentTransactionForm = ({ onClose }: AddInstallmentTransac
     onClose();
   };
 
-  if (accounts.length === 0) {
+  if (contas.length === 0) {
     return (
       <div className="text-center py-4">
         <p className="mb-4">
@@ -188,7 +188,7 @@ export const AddInstallmentTransactionForm = ({ onClose }: AddInstallmentTransac
                     </SelectTrigger>
                   </FormControl>
                   <SelectContent>
-                    {accounts.map((account) => (
+                    {contas.map((account) => (
                       <SelectItem key={account.id} value={account.id}>
                         {account.name}
                       </SelectItem>

@@ -1,6 +1,6 @@
 
 import { useState } from "react";
-import { useFinance } from "@/contexts/FinanceContext";
+import { useFinancas } from "@/contexts/FinanceContext";
 import { formatCurrency } from "@/utils/formatters";
 import { getCategoryById } from "@/services/storageService";
 import { ChevronLeft, ChevronRight } from "lucide-react";
@@ -15,7 +15,7 @@ import {
 } from "recharts";
 
 const Relatorios = () => {
-  const { transactions, summary } = useFinance();
+  const { transacoes, resumo } = useFinancas();
   const [dataAtual, setDataAtual] = useState(new Date());
 
   const mesAtual = dataAtual.toISOString().substring(0, 7);
@@ -35,7 +35,7 @@ const Relatorios = () => {
   };
 
   // Filtra transações pelo mês atual.
-  const transacoesDoMes = transactions.filter(t => 
+  const transacoesDoMes = transacoes.filter(t => 
     t.date.startsWith(mesAtual)
   );
 

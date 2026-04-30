@@ -47,12 +47,12 @@ interface FinanceContextType {
       amount: number;
     }[];
   };
-  accounts: Account[];
-  transactions: Transaction[];
-  monthlyIncomes: MonthlyIncome[];
-  categories: Category[];
-  totalMonthlyIncome: number;
-  summary: {
+  contas: Account[];
+  transacoes: Transaction[];
+  receitasMensais: MonthlyIncome[];
+  categorias: Category[];
+  totalReceitaMensal: number;
+  resumo: {
     totalIncome: number;
     totalExpenses: number;
     availableBalance: number;
@@ -309,12 +309,6 @@ export const FinanceProvider: React.FC<{ children: React.ReactNode }> = ({ child
         categorias: defaultCategories,
         totalReceitaMensal,
         resumo,
-        accounts: contas,
-        transactions: transacoes,
-        monthlyIncomes: receitasMensais,
-        categories: defaultCategories,
-        totalMonthlyIncome: totalReceitaMensal,
-        summary: resumo,
         addAccount: adicionarConta,
         updateAccount: atualizarConta,
         deleteAccount: removerConta,
