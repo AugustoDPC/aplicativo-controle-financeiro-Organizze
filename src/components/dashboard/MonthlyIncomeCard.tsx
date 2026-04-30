@@ -1,5 +1,5 @@
 
-import { useFinance } from "@/contexts/FinanceContext";
+import { useFinancas } from "@/contexts/FinanceContext";
 import { formatCurrency } from "@/utils/formatters";
 import { Plus } from "lucide-react";
 import { useState } from "react";
@@ -8,7 +8,7 @@ import { Dialog, DialogContent, DialogTitle, DialogDescription, DialogTrigger } 
 import { AddIncomeForm } from "../forms/AddIncomeForm";
 
 export const MonthlyIncomeCard = () => {
-  const { monthlyIncomes, totalMonthlyIncome } = useFinance();
+  const { receitasMensais, totalReceitaMensal } = useFinancas();
   const [isAddIncomeOpen, setIsAddIncomeOpen] = useState(false);
 
   return (
@@ -28,16 +28,16 @@ export const MonthlyIncomeCard = () => {
       </div>
 
       <div className="text-2xl font-bold text-green-500 mb-4">
-        {formatCurrency(totalMonthlyIncome)}
+        {formatCurrency(totalReceitaMensal)}
       </div>
 
       <div className="space-y-3">
-        {monthlyIncomes.length === 0 ? (
+        {receitasMensais.length === 0 ? (
           <div className="text-center text-gray-500 py-4">
             <p>Nenhuma receita cadastrada</p>
           </div>
         ) : (
-          monthlyIncomes.map((income) => (
+          receitasMensais.map((income) => (
             <div
               key={income.id}
               className="flex items-center justify-between"
@@ -57,7 +57,7 @@ export const MonthlyIncomeCard = () => {
           ))
         )}
 
-        {monthlyIncomes.length === 0 && (
+        {receitasMensais.length === 0 && (
           <Button 
             onClick={() => setIsAddIncomeOpen(true)}
             className="w-full"

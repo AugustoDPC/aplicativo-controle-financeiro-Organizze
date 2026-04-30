@@ -1,5 +1,5 @@
 
-import { useFinance } from "@/contexts/FinanceContext";
+import { useFinancas } from "@/contexts/FinanceContext";
 import { Account } from "@/types/finance";
 import { formatCurrency } from "@/utils/formatters";
 import { 
@@ -16,8 +16,8 @@ import { AddAccountForm } from "../forms/AddAccountForm";
 import { Dialog, DialogContent, DialogTitle, DialogDescription, DialogTrigger } from "@/components/ui/dialog";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
 
-export const AccountsList = () => {
-  const { accounts, deleteAccount } = useFinance();
+export const ListaContas = () => {
+  const { contas, deleteAccount } = useFinancas();
   const [isAddAccountOpen, setIsAddAccountOpen] = useState(false);
 
   const getAccountIcon = (type: Account["type"]) => {
@@ -54,12 +54,12 @@ export const AccountsList = () => {
       </div>
 
       <div className="space-y-4">
-        {accounts.length === 0 ? (
+        {contas.length === 0 ? (
           <div className="text-center text-gray-500 py-4">
             <p>Nenhuma conta cadastrada</p>
           </div>
         ) : (
-          accounts.map((account) => (
+          contas.map((account) => (
             <div
               key={account.id}
               className="flex items-center justify-between"
@@ -116,7 +116,7 @@ export const AccountsList = () => {
           ))
         )}
 
-        {accounts.length === 0 && (
+        {contas.length === 0 && (
           <Button 
             onClick={() => setIsAddAccountOpen(true)}
             className="w-full"

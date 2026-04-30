@@ -1,12 +1,12 @@
 import { useState, useEffect } from "react";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { BalanceCard } from "@/components/dashboard/BalanceCard";
-import { AccountsList } from "@/components/dashboard/AccountsList";
+import { ListaContas } from "@/components/dashboard/ListaContas";
 import { ExpensesByCategory } from "@/components/dashboard/ExpensesByCategory";
 import { RecentTransactions } from "@/components/dashboard/RecentTransactions";
-import { TransactionsList } from "@/components/dashboard/TransactionsList";
+import { ListaTransacoes } from "@/components/dashboard/ListaTransacoes";
 import { TransactionFilter } from "@/components/transactions/TransactionFilter";
-import { BalanceSummary } from "@/components/transactions/BalanceSummary";
+import { ResumoSaldo } from "@/components/transactions/ResumoSaldo";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { AddTransactionForm } from "@/components/forms/AddTransactionForm";
@@ -20,7 +20,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import Reports from "./Reports";
+import Relatorios from "./Relatorios";
 
 const Index = () => {
   const [isAddTransactionOpen, setIsAddTransactionOpen] = useState(false);
@@ -56,7 +56,7 @@ const Index = () => {
               <PlusCircle className="w-4 h-4" />
               Início
             </TabsTrigger>
-            <TabsTrigger value="transactions" className="flex items-center gap-2">
+            <TabsTrigger value="transacoes" className="flex items-center gap-2">
               <List className="w-4 h-4" />
               Lançamentos
             </TabsTrigger>
@@ -95,18 +95,18 @@ const Index = () => {
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div className="md:col-span-1">
-              <AccountsList />
+              <ListaContas />
             </div>
             <div className="md:col-span-2">
               <div className="grid grid-cols-1 gap-4">
                 <ExpensesByCategory />
-                <RecentTransactions onViewAll={() => setActiveTab("transactions")} />
+                <RecentTransactions onViewAll={() => setActiveTab("transacoes")} />
               </div>
             </div>
           </div>
         </TabsContent>
 
-        <TabsContent value="transactions">
+        <TabsContent value="transacoes">
           <div className="flex justify-between items-center mb-6">
             <div>
               <div className="flex items-center gap-4 mb-2">
@@ -142,20 +142,20 @@ const Index = () => {
             onAccountChange={setSelectedAccount}
           />
 
-          <TransactionsList 
+          <ListaTransacoes 
             searchTerm={searchTerm}
             selectedAccount={selectedAccount}
             currentMonth={currentMonth}
           />
 
-          <BalanceSummary 
+          <ResumoSaldo 
             selectedAccount={selectedAccount}
             currentMonth={currentMonth}
           />
         </TabsContent>
 
         <TabsContent value="reports">
-          <Reports />
+          <Relatorios />
         </TabsContent>
       </Tabs>
 

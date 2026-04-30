@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { useFinance } from "@/contexts/FinanceContext";
+import { useFinancas } from "@/contexts/FinanceContext";
 import { Transaction, CategoryType } from "@/types/finance";
 import { getCategoryById } from "@/services/storageService";
 import { useToast } from "@/hooks/use-toast";
@@ -32,7 +32,7 @@ const formSchema = z.object({
 });
 
 export const EditTransactionForm = ({ transaction, onClose }: EditTransactionFormProps) => {
-  const { accounts, updateTransaction, categories, transactions } = useFinance();
+  const { contas, updateTransaction, categorias, transacoes } = useFinancas();
   const { toast } = useToast();
 
   const form = useForm<z.infer<typeof formSchema>>({
@@ -77,7 +77,7 @@ export const EditTransactionForm = ({ transaction, onClose }: EditTransactionFor
   };
 
 
-  if (accounts.length === 0) {
+  if (contas.length === 0) {
     return (
       <div className="p-6 text-center">
         <p className="text-gray-500 mb-4">Você precisa criar uma conta primeiro.</p>
@@ -153,7 +153,7 @@ export const EditTransactionForm = ({ transaction, onClose }: EditTransactionFor
                     </SelectTrigger>
                   </FormControl>
                   <SelectContent>
-                    {accounts.map((account) => (
+                    {contas.map((account) => (
                       <SelectItem key={account.id} value={account.id}>
                         {account.name}
                       </SelectItem>
@@ -179,7 +179,7 @@ export const EditTransactionForm = ({ transaction, onClose }: EditTransactionFor
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent>
-                      {categories.map((category) => (
+                      {categorias.map((category) => (
                         <SelectItem key={category.id} value={category.id}>
                           {category.name}
                         </SelectItem>
