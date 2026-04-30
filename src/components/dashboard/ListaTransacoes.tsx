@@ -1,5 +1,9 @@
 
+<<<<<<< HEAD
 import { useFinancas } from "@/contexts/FinancasContext";
+=======
+import { useFinancas } from "@/contexts/FinanceContext";
+>>>>>>> main
 import { Transaction } from "@/types/finance";
 import { useState } from "react";
 import { ItemTransacaoDeslizavel } from "./ItemTransacaoDeslizavel";
@@ -18,8 +22,13 @@ export const ListaTransacoes = ({
   const { transacoes, contas, deleteTransaction } = useFinancas();
   const [editingTransaction, setEditingTransaction] = useState<Transaction | null>(null);
   
+<<<<<<< HEAD
   // Filtra transações.
   let transacoesFiltradas = transacoes;
+=======
+  // Filter transacoes
+  let filteredTransactions = transacoes;
+>>>>>>> main
   
   // Filtra por mês quando informado.
   if (currentMonth) {
@@ -30,9 +39,15 @@ export const ListaTransacoes = ({
   
   // Filtra por busca (descrição ou nome da conta).
   if (searchTerm) {
+<<<<<<< HEAD
     transacoesFiltradas = transacoesFiltradas.filter(t => {
       const account = contas.find(a => a.id === t.accountId);
       const nomeConta = account ? account.name.toLowerCase() : '';
+=======
+    filteredTransactions = filteredTransactions.filter(t => {
+      const account = contas.find(a => a.id === t.accountId);
+      const accountName = account ? account.name.toLowerCase() : '';
+>>>>>>> main
       return t.description.toLowerCase().includes(searchTerm.toLowerCase()) ||
              nomeConta.includes(searchTerm.toLowerCase());
     });
@@ -50,7 +65,11 @@ export const ListaTransacoes = ({
     new Date(b.date).getTime() - new Date(a.date).getTime()
   );
 
+<<<<<<< HEAD
   const obterNomeConta = (accountId: string) => {
+=======
+  const getAccountName = (accountId: string) => {
+>>>>>>> main
     const account = contas.find(a => a.id === accountId);
     return account ? account.name : 'Conta não encontrada';
   };

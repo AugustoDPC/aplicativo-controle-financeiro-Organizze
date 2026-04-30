@@ -31,7 +31,11 @@ const formSchema = z.object({
   }).optional(),
 });
 
+<<<<<<< HEAD:src/components/forms/FormularioEditarTransacao.tsx
 export const FormularioEditarTransacao = ({ transaction, onClose }: FormularioEditarTransacaoProps) => {
+=======
+export const EditTransactionForm = ({ transaction, onClose }: EditTransactionFormProps) => {
+>>>>>>> main:src/components/forms/EditTransactionForm.tsx
   const { contas, updateTransaction, categorias, transacoes } = useFinancas();
   const { toast } = useToast();
 

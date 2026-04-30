@@ -1,5 +1,9 @@
 
+<<<<<<< HEAD
 import { useFinancas } from "@/contexts/FinancasContext";
+=======
+import { useFinancas } from "@/contexts/FinanceContext";
+>>>>>>> main
 import { CategoryType, Transaction } from "@/types/finance";
 import { formatCurrency } from "@/utils/formatters";
 import { getCategoryById } from "@/services/storageService";
@@ -26,8 +30,13 @@ interface TransacoesRecentesProps {
 export const TransacoesRecentes = ({ onViewAll }: TransacoesRecentesProps) => {
   const { transacoes } = useFinancas();
   
+<<<<<<< HEAD
   // Agrupa transações parceladas por installmentId.
   const transacoesAgrupadas = transacoes.reduce((acc, transaction) => {
+=======
+  // Group installment transacoes by installmentId
+  const groupedTransactions = transacoes.reduce((acc, transaction) => {
+>>>>>>> main
     if (transaction.installments && transaction.installments.installmentId) {
       const installmentId = transaction.installments.installmentId;
       if (!acc[installmentId]) {
@@ -44,8 +53,13 @@ export const TransacoesRecentes = ({ onViewAll }: TransacoesRecentesProps) => {
     return acc;
   }, {} as Record<string, Transaction & { isGrouped?: boolean }>);
   
+<<<<<<< HEAD
   // Ordena transações por data (mais recentes primeiro).
   const transacoesOrdenadas = Object.values(transacoesAgrupadas)
+=======
+  // Sort transacoes by date (most recent first)
+  const sortedTransactions = Object.values(groupedTransactions)
+>>>>>>> main
     .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
     .slice(0, 5); // Mantém apenas as 5 mais recentes.
     

@@ -23,7 +23,11 @@ const formSchema = z.object({
   amount: z.coerce.number().min(0.01, { message: "Valor deve ser maior que zero" }),
 });
 
+<<<<<<< HEAD:src/components/forms/FormularioAdicionarReceita.tsx
 export const FormularioAdicionarReceita = ({ onClose }: FormularioAdicionarReceitaProps) => {
+=======
+export const AddIncomeForm = ({ onClose }: AddIncomeFormProps) => {
+>>>>>>> main:src/components/forms/AddIncomeForm.tsx
   const { addMonthlyIncome } = useFinancas();
 
   const form = useForm<z.infer<typeof formSchema>>({

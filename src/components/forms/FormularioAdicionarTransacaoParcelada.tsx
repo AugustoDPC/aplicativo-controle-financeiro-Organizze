@@ -39,7 +39,11 @@ const formSchema = z.object({
   accountId: z.string().min(1, { message: "Conta é obrigatória" }),
 });
 
+<<<<<<< HEAD:src/components/forms/FormularioAdicionarTransacaoParcelada.tsx
 export const FormularioAdicionarTransacaoParcelada = ({ onClose }: FormularioAdicionarTransacaoParceladaProps) => {
+=======
+export const AddInstallmentTransactionForm = ({ onClose }: AddInstallmentTransactionFormProps) => {
+>>>>>>> main:src/components/forms/AddInstallmentTransactionForm.tsx
   const { addInstallmentTransaction, contas } = useFinancas();
 
   const form = useForm<z.infer<typeof formSchema>>({

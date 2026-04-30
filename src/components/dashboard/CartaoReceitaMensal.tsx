@@ -7,7 +7,11 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle, DialogDescription, DialogTrigger } from "@/components/ui/dialog";
 import { FormularioAdicionarReceita } from "../forms/FormularioAdicionarReceita";
 
+<<<<<<< HEAD:src/components/dashboard/CartaoReceitaMensal.tsx
 export const CartaoReceitaMensal = () => {
+=======
+export const MonthlyIncomeCard = () => {
+>>>>>>> main:src/components/dashboard/MonthlyIncomeCard.tsx
   const { receitasMensais, totalReceitaMensal } = useFinancas();
   const [isAddIncomeOpen, setIsAddIncomeOpen] = useState(false);
 
