@@ -1,12 +1,12 @@
 import { useState, useEffect } from "react";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { BalanceCard } from "@/components/dashboard/BalanceCard";
-import { AccountsList } from "@/components/dashboard/AccountsList";
+import { ListaContas } from "@/components/dashboard/ListaContas";
 import { ExpensesByCategory } from "@/components/dashboard/ExpensesByCategory";
-import { RecentTransactions } from "@/components/dashboard/RecentTransactions";
-import { TransactionsList } from "@/components/dashboard/TransactionsList";
-import { TransactionFilter } from "@/components/transactions/TransactionFilter";
-import { BalanceSummary } from "@/components/transactions/BalanceSummary";
+import { TransacoesRecentes } from "@/components/dashboard/TransacoesRecentes";
+import { ListaTransacoes } from "@/components/dashboard/ListaTransacoes";
+import { FiltroTransacoes } from "@/components/transactions/FiltroTransacoes";
+import { ResumoSaldo } from "@/components/transactions/ResumoSaldo";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { AddTransactionForm } from "@/components/forms/AddTransactionForm";
@@ -95,12 +95,12 @@ const Index = () => {
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div className="md:col-span-1">
-              <AccountsList />
+              <ListaContas />
             </div>
             <div className="md:col-span-2">
               <div className="grid grid-cols-1 gap-4">
                 <ExpensesByCategory />
-                <RecentTransactions onViewAll={() => setActiveTab("transacoes")} />
+                <TransacoesRecentes onViewAll={() => setActiveTab("transacoes")} />
               </div>
             </div>
           </div>
@@ -135,20 +135,20 @@ const Index = () => {
             </div>
           </div>
 
-          <TransactionFilter
+          <FiltroTransacoes
             searchTerm={searchTerm}
             onSearchChange={setSearchTerm}
             selectedAccount={selectedAccount}
             onAccountChange={setSelectedAccount}
           />
 
-          <TransactionsList 
+          <ListaTransacoes 
             searchTerm={searchTerm}
             selectedAccount={selectedAccount}
             currentMonth={currentMonth}
           />
 
-          <BalanceSummary 
+          <ResumoSaldo 
             selectedAccount={selectedAccount}
             currentMonth={currentMonth}
           />

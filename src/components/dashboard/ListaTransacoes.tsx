@@ -4,17 +4,17 @@ import { Transaction } from "@/types/finance";
 import { useState } from "react";
 import { SwipeTransactionItem } from "./SwipeTransactionItem";
 
-interface TransactionsListProps {
+interface ListaTransacoesProps {
   searchTerm?: string;
   selectedAccount?: string;
   currentMonth?: string;
 }
 
-export const TransactionsList = ({ 
+export const ListaTransacoes = ({ 
   searchTerm = "", 
   selectedAccount = "all", 
   currentMonth 
-}: TransactionsListProps) => {
+}: ListaTransacoesProps) => {
   const { transacoes, contas, deleteTransaction } = useFinancas();
   const [editingTransaction, setEditingTransaction] = useState<Transaction | null>(null);
   

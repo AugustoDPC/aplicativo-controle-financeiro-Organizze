@@ -16,7 +16,7 @@ import { AddAccountForm } from "../forms/AddAccountForm";
 import { Dialog, DialogContent, DialogTitle, DialogDescription, DialogTrigger } from "@/components/ui/dialog";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
 
-export const AccountsList = () => {
+export const ListaContas = () => {
   const { contas, deleteAccount } = useFinancas();
   const [isAddAccountOpen, setIsAddAccountOpen] = useState(false);
 

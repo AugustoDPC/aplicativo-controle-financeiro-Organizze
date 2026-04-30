@@ -3,12 +3,12 @@ import { useFinancas } from "@/contexts/FinanceContext";
 import { formatCurrency } from "@/utils/formatters";
 import { Card } from "@/components/ui/card";
 
-interface BalanceSummaryProps {
+interface ResumoSaldoProps {
   selectedAccount: string;
   currentMonth: string;
 }
 
-export const BalanceSummary = ({ selectedAccount, currentMonth }: BalanceSummaryProps) => {
+export const ResumoSaldo = ({ selectedAccount, currentMonth }: ResumoSaldoProps) => {
   const { contas, transacoes } = useFinancas();
 
   const getBalanceInfo = () => {

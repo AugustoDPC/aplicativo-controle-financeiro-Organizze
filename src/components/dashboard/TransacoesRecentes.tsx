@@ -19,11 +19,11 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
-interface RecentTransactionsProps {
+interface TransacoesRecentesProps {
   onViewAll?: () => void;
 }
 
-export const RecentTransactions = ({ onViewAll }: RecentTransactionsProps) => {
+export const TransacoesRecentes = ({ onViewAll }: TransacoesRecentesProps) => {
   const { transacoes } = useFinancas();
   
   // Group installment transacoes by installmentId
