@@ -3,9 +3,9 @@ import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { BalanceCard } from "@/components/dashboard/BalanceCard";
 import { ListaContas } from "@/components/dashboard/ListaContas";
 import { ExpensesByCategory } from "@/components/dashboard/ExpensesByCategory";
-import { RecentTransactions } from "@/components/dashboard/RecentTransactions";
+import { TransacoesRecentes } from "@/components/dashboard/TransacoesRecentes";
 import { ListaTransacoes } from "@/components/dashboard/ListaTransacoes";
-import { TransactionFilter } from "@/components/transactions/TransactionFilter";
+import { FiltroTransacoes } from "@/components/transactions/FiltroTransacoes";
 import { ResumoSaldo } from "@/components/transactions/ResumoSaldo";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
@@ -100,7 +100,7 @@ const Index = () => {
             <div className="md:col-span-2">
               <div className="grid grid-cols-1 gap-4">
                 <ExpensesByCategory />
-                <RecentTransactions onViewAll={() => setActiveTab("transacoes")} />
+                <TransacoesRecentes onViewAll={() => setActiveTab("transacoes")} />
               </div>
             </div>
           </div>
@@ -135,7 +135,7 @@ const Index = () => {
             </div>
           </div>
 
-          <TransactionFilter
+          <FiltroTransacoes
             searchTerm={searchTerm}
             onSearchChange={setSearchTerm}
             selectedAccount={selectedAccount}

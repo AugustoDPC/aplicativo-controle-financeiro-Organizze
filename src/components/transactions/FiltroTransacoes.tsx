@@ -12,19 +12,19 @@ import {
 } from "@/components/ui/select";
 import { useFinancas } from "@/contexts/FinanceContext";
 
-interface TransactionFilterProps {
+interface FiltroTransacoesProps {
   searchTerm: string;
   onSearchChange: (value: string) => void;
   selectedAccount: string;
   onAccountChange: (value: string) => void;
 }
 
-export const TransactionFilter = ({
+export const FiltroTransacoes = ({
   searchTerm,
   onSearchChange,
   selectedAccount,
   onAccountChange,
-}: TransactionFilterProps) => {
+}: FiltroTransacoesProps) => {
   const { contas } = useFinancas();
 
   return (
