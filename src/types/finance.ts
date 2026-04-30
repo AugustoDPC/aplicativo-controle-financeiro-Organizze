@@ -1,5 +1,5 @@
 
-export interface Account {
+export interface Conta {
   id: string;
   name: string;
   type: 'checking' | 'savings' | 'credit' | 'investment' | 'other';
@@ -7,7 +7,7 @@ export interface Account {
   color?: string;
 }
 
-export type CategoryType = 
+export type TipoCategoria = 
   | 'education'
   | 'food'
   | 'health'
@@ -17,19 +17,19 @@ export type CategoryType =
   | 'pets'
   | 'other';
 
-export interface Category {
-  id: CategoryType;
+export interface Categoria {
+  id: TipoCategoria;
   name: string;
   color: string;
   icon: string;
 }
 
-export interface Transaction {
+export interface Transacao {
   id: string;
   description: string;
   amount: number;
   date: string;
-  categoryId: CategoryType;
+  categoryId: TipoCategoria;
   accountId: string;
   type: 'income' | 'expense';
   isRecurring?: boolean;
@@ -41,15 +41,23 @@ export interface Transaction {
   };
 }
 
-export interface MonthlyIncome {
+export interface ReceitaMensal {
   id: string;
   amount: number;
   description: string;
 }
 
-export interface UserFinancialData {
-  accounts: Account[];
-  transactions: Transaction[];
-  monthlyIncome: MonthlyIncome[];
+export interface DadosFinanceirosUsuario {
+  accounts: Conta[];
+  transactions: Transacao[];
+  monthlyIncome: ReceitaMensal[];
   totalIncome: number;
 }
+
+// Aliases temporários para migração gradual no restante do código.
+export type Account = Conta;
+export type CategoryType = TipoCategoria;
+export type Category = Categoria;
+export type Transaction = Transacao;
+export type MonthlyIncome = ReceitaMensal;
+export type UserFinancialData = DadosFinanceirosUsuario;

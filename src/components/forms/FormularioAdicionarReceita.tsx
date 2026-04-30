@@ -1,5 +1,5 @@
 
-import { useFinance } from "@/contexts/FinanceContext";
+import { useFinancas } from "@/contexts/FinanceContext";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
@@ -14,7 +14,7 @@ import {
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 
-interface AddIncomeFormProps {
+interface FormularioAdicionarReceitaProps {
   onClose: () => void;
 }
 
@@ -23,8 +23,8 @@ const formSchema = z.object({
   amount: z.coerce.number().min(0.01, { message: "Valor deve ser maior que zero" }),
 });
 
-export const AddIncomeForm = ({ onClose }: AddIncomeFormProps) => {
-  const { addMonthlyIncome } = useFinance();
+export const FormularioAdicionarReceita = ({ onClose }: FormularioAdicionarReceitaProps) => {
+  const { addMonthlyIncome } = useFinancas();
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
