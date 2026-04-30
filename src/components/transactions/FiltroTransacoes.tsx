@@ -10,22 +10,22 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { useFinance } from "@/contexts/FinanceContext";
+import { useFinancas } from "@/contexts/FinancasContext";
 
-interface TransactionFilterProps {
+interface FiltroTransacoesProps {
   searchTerm: string;
   onSearchChange: (value: string) => void;
   selectedAccount: string;
   onAccountChange: (value: string) => void;
 }
 
-export const TransactionFilter = ({
+export const FiltroTransacoes = ({
   searchTerm,
   onSearchChange,
   selectedAccount,
   onAccountChange,
-}: TransactionFilterProps) => {
-  const { accounts } = useFinance();
+}: FiltroTransacoesProps) => {
+  const { contas } = useFinancas();
 
   return (
     <div className="flex flex-col md:flex-row gap-4 mb-6">
@@ -44,7 +44,7 @@ export const TransactionFilter = ({
         </SelectTrigger>
         <SelectContent>
           <SelectItem value="all">Todas as contas</SelectItem>
-          {accounts.map((account) => (
+          {contas.map((account) => (
             <SelectItem key={account.id} value={account.id}>
               {account.name}
             </SelectItem>

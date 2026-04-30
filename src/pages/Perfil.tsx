@@ -8,13 +8,13 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Camera } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
-interface UserProfile {
+interface PerfilUsuario {
   name: string;
   avatar: string;
 }
 
-export default function Profile() {
-  const [profile, setProfile] = useState<UserProfile>({
+export default function Perfil() {
+  const [perfil, setPerfil] = useState<PerfilUsuario>({
     name: "user!",
     avatar: ""
   });
@@ -22,20 +22,20 @@ export default function Profile() {
   const { toast } = useToast();
 
   useEffect(() => {
-    // Load profile from localStorage
-    const savedProfile = localStorage.getItem('userProfile');
-    if (savedProfile) {
-      setProfile(JSON.parse(savedProfile));
+    // Carrega perfil salvo no localStorage.
+    const perfilSalvo = localStorage.getItem('userProfile');
+    if (perfilSalvo) {
+      setPerfil(JSON.parse(perfilSalvo));
     }
   }, []);
 
-  const handleSave = () => {
-    // Save profile to localStorage
-    localStorage.setItem('userProfile', JSON.stringify(profile));
+  const salvarPerfil = () => {
+    // Salva perfil no localStorage.
+    localStorage.setItem('userProfile', JSON.stringify(perfil));
     setIsEditing(false);
     
-    // Dispatch custom event to notify other components
-    window.dispatchEvent(new CustomEvent('profileUpdated', { detail: profile }));
+    // Dispara evento para avisar outros componentes sobre atualização de perfil.
+    window.dispatchEvent(new CustomEvent('profileUpdated', { detail: perfil }));
     
     toast({
       title: "Perfil atualizado",
@@ -43,12 +43,12 @@ export default function Profile() {
     });
   };
 
-  const handleImageUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
+  const enviarImagem = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (file) {
       const reader = new FileReader();
       reader.onload = (e) => {
-        setProfile(prev => ({
+        setPerfil(prev => ({
           ...prev,
           avatar: e.target?.result as string
         }));
@@ -79,13 +79,13 @@ export default function Profile() {
             <CardTitle>Informações Pessoais</CardTitle>
           </CardHeader>
           <CardContent className="space-y-6">
-            {/* Avatar Section */}
+            {/* Seção de avatar */}
             <div className="flex items-center space-x-4">
               <div className="relative">
                 <Avatar className="w-20 h-20">
-                  <AvatarImage src={profile.avatar} alt={profile.name} />
+                  <AvatarImage src={perfil.avatar} alt={perfil.name} />
                   <AvatarFallback className="text-lg">
-                    {getInitials(profile.name)}
+                    {getInitials(perfil.name)}
                   </AvatarFallback>
                 </Avatar>
                 {isEditing && (
@@ -94,42 +94,42 @@ export default function Profile() {
                     <input
                       type="file"
                       accept="image/*"
-                      onChange={handleImageUpload}
+                      onChange={enviarImagem}
                       className="hidden"
                     />
                   </label>
                 )}
               </div>
               <div>
-                <h3 className="font-medium text-lg">{profile.name}</h3>
+                <h3 className="font-medium text-lg">{perfil.name}</h3>
                 <p className="text-sm text-gray-600">
                   {isEditing ? "Clique na câmera para alterar a foto" : "Sua foto de perfil"}
                 </p>
               </div>
             </div>
 
-            {/* Name Section */}
+            {/* Seção de nome */}
             <div className="space-y-2">
               <Label htmlFor="name">Nome completo</Label>
               {isEditing ? (
                 <Input
                   id="name"
-                  value={profile.name}
-                  onChange={(e) => setProfile(prev => ({ ...prev, name: e.target.value }))}
+                  value={perfil.name}
+                  onChange={(e) => setPerfil(prev => ({ ...prev, name: e.target.value }))}
                   placeholder="Digite seu nome completo"
                 />
               ) : (
                 <div className="p-3 bg-gray-50 rounded-md">
-                  {profile.name}
+                  {perfil.name}
                 </div>
               )}
             </div>
 
-            {/* Action Buttons */}
+            {/* Botões de ação */}
             <div className="flex gap-2">
               {isEditing ? (
                 <>
-                  <Button onClick={handleSave}>
+                  <Button onClick={salvarPerfil}>
                     Salvar
                   </Button>
                   <Button 

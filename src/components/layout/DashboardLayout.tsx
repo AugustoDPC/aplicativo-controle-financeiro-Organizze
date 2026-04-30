@@ -13,7 +13,7 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({ children }) =>
   const [userProfile, setUserProfile] = useState({ name: "user!", avatar: "" });
 
   useEffect(() => {
-    // Load profile from localStorage
+    // Carrega o perfil salvo no localStorage.
     const savedProfile = localStorage.getItem('userProfile');
     if (savedProfile) {
       setUserProfile(JSON.parse(savedProfile));
