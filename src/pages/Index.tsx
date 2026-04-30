@@ -1,16 +1,16 @@
 import { useState, useEffect } from "react";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
-import { CartaoSaldo } from "@/components/dashboard/CartaoSaldo";
-import { ListaContas } from "@/components/dashboard/ListaContas";
-import { DespesasPorCategoria } from "@/components/dashboard/DespesasPorCategoria";
-import { TransacoesRecentes } from "@/components/dashboard/TransacoesRecentes";
-import { ListaTransacoes } from "@/components/dashboard/ListaTransacoes";
-import { FiltroTransacoes } from "@/components/transactions/FiltroTransacoes";
-import { ResumoSaldo } from "@/components/transactions/ResumoSaldo";
+import { CartaoSaldo } from "@/components/painel/CartaoSaldo";
+import { ListaContas } from "@/components/painel/ListaContas";
+import { DespesasPorCategoria } from "@/components/painel/DespesasPorCategoria";
+import { TransacoesRecentes } from "@/components/painel/TransacoesRecentes";
+import { ListaTransacoes } from "@/components/painel/ListaTransacoes";
+import { FiltroTransacoes } from "@/components/transacoes/FiltroTransacoes";
+import { ResumoSaldo } from "@/components/transacoes/ResumoSaldo";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
-import { FormularioAdicionarTransacao } from "@/components/forms/FormularioAdicionarTransacao";
-import { FormularioAdicionarTransacaoParcelada } from "@/components/forms/FormularioAdicionarTransacaoParcelada";
+import { FormularioAdicionarTransacao } from "@/components/formularios/FormularioAdicionarTransacao";
+import { FormularioAdicionarTransacaoParcelada } from "@/components/formularios/FormularioAdicionarTransacaoParcelada";
 import { PlusCircle, CreditCard, Plus, ChevronLeft, ChevronRight, List, BarChart3 } from "lucide-react";
 import { useIsMobile } from "@/hooks/use-mobile";
 import {
