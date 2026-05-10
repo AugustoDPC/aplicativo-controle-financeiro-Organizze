@@ -30,9 +30,9 @@ export const DespesasPorCategoria = () => {
   }
 
   return (
-    <div className="bg-white rounded-lg shadow-md p-4 mb-4">
-      <h2 className="font-semibold mb-4">Maiores gastos por categoria</h2>
-      
+    <div className="bg-white dark:bg-gray-800 rounded-lg shadow-md p-4 mb-4">
+      <h2 className="font-semibold mb-4 dark:text-gray-100">Maiores gastos por categoria</h2>
+
       <div className="h-60">
         <ResponsiveContainer width="100%" height="100%">
           <PieChart>
@@ -50,25 +50,37 @@ export const DespesasPorCategoria = () => {
                 <Cell key={`cell-${index}`} fill={entry.color} />
               ))}
             </Pie>
-            <Tooltip 
+            <Tooltip
               formatter={(value: number) => formatCurrency(value)}
+              contentStyle={{
+                backgroundColor: "var(--tooltip-bg, #fff)",
+                border: "1px solid #e5e7eb",
+                borderRadius: "6px",
+                color: "inherit",
+              }}
             />
-            <Legend />
+            <Legend
+              formatter={(value) => (
+                <span style={{ color: "var(--legend-color, #374151)", fontSize: "12px" }}>
+                  {value}
+                </span>
+              )}
+            />
           </PieChart>
         </ResponsiveContainer>
       </div>
-      
+
       <div className="mt-4 space-y-2">
         {data.slice(0, 4).map((category, index) => (
           <div key={index} className="flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <div 
-                className="w-3 h-3 rounded-full" 
+              <div
+                className="w-3 h-3 rounded-full flex-shrink-0"
                 style={{ backgroundColor: category.color }}
               />
-              <span className="text-sm">{category.categoryName}</span>
+              <span className="text-sm dark:text-gray-300">{category.categoryName}</span>
             </div>
-            <span className="text-sm font-medium">
+            <span className="text-sm font-medium dark:text-gray-200">
               {formatCurrency(category.amount)}
             </span>
           </div>
