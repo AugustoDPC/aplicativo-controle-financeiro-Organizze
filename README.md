@@ -1,69 +1,48 @@
-# Welcome to your Lovable project
+# Controle Financeiro Pessoal
 
-## Project info
+Aplicação web para organizar finanças pessoais, com foco em simplicidade no dia a dia: cadastro de contas, registro de receitas e despesas, acompanhamento de saldo e visualização de relatórios mensais.
 
-**URL**: https://lovable.dev/projects/9faf77e1-88a8-424f-b033-a4d465b2c96d
+## ✨ O que o projeto oferece
 
-## How can I edit this code?
+- Cadastro e gerenciamento de **contas** (ex.: carteira, conta corrente, poupança).
+- Registro de **transações** (receitas e despesas).
+- Suporte a **despesas parceladas**, com controle de parcelas.
+- Visualização de **resumo financeiro** (entradas, saídas e saldo).
+- **Filtros e listagens** para facilitar buscas por transações.
+- Página de **relatórios** para análise mensal por categoria.
+- Página de **perfil** com dados básicos do usuário salvos localmente.
 
-There are several ways of editing your application.
+## 🧱 Tecnologias principais
 
-**Use Lovable**
+- **React + TypeScript**
+- **Vite**
+- **Tailwind CSS**
+- **shadcn/ui + Radix UI**
+- **React Router**
+- **React Query**
 
-Simply visit the [Lovable Project](https://lovable.dev/projects/9faf77e1-88a8-424f-b033-a4d465b2c96d) and start prompting.
+## 📁 Estrutura resumida
 
-Changes made via Lovable will be committed automatically to this repo.
+- `src/pages`: páginas principais da aplicação (início, relatórios, perfil, etc.).
+- `src/components/painel`: componentes visuais do painel financeiro.
+- `src/components/formularios`: formulários de cadastro e edição.
+- `src/components/transacoes`: componentes de apoio para filtros e resumo de transações.
+- `src/contexts/FinancasContext.tsx`: estado global e ações financeiras.
+- `src/services`: regras de persistência e serviços de domínio.
 
-**Use your preferred IDE**
+## ▶️ Como executar localmente
 
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
-
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
-
-Follow these steps:
-
-```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
-
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
-
-# Step 3: Install the necessary dependencies.
-npm i
-
-# Step 4: Start the development server with auto-reloading and an instant preview.
+```bash
+npm install
 npm run dev
 ```
 
-**Edit a file directly in GitHub**
+Para gerar build de produção:
 
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
+```bash
+npm run build
+```
 
-**Use GitHub Codespaces**
+## 🎯 Objetivo do projeto
 
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
-
-## What technologies are used for this project?
-
-This project is built with .
-
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
-
-## How can I deploy this project?
-
-Simply open [Lovable](https://lovable.dev/projects/9faf77e1-88a8-424f-b033-a4d465b2c96d) and click on Share -> Publish.
-
-## I want to use a custom domain - is that possible?
-
-We don't support custom domains (yet). If you want to deploy your project under your own domain then we recommend using Netlify. Visit our docs for more details: [Custom domains](https://docs.lovable.dev/tips-tricks/custom-domain/)
+Servir como base de estudo e evolução para um sistema de finanças pessoais em português, com arquitetura simples, componentes reutilizáveis e espaço para expansão futura (ex.: autenticação e banco de dados).
