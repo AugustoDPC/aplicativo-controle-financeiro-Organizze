@@ -13,52 +13,74 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 
 interface FormularioAdicionarReceitaProps {
   onClose: () => void;
 }
 
 const formSchema = z.object({
+  tipo: z.enum(["income", "expense"]),
   description: z.string().min(1, { message: "Descrição é obrigatória" }),
   amount: z.coerce.number().min(0.01, { message: "Valor deve ser maior que zero" }),
+  categoryId: z.string().optional(),
 });
 
 export const FormularioAdicionarReceita = ({ onClose }: FormularioAdicionarReceitaProps) => {
-  const { addMonthlyIncome } = useFinancas();
+  const { addMonthlyIncome, categorias } = useFinancas();
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
+      tipo: "income",
       description: "",
       amount: 0,
+      categoryId: "",
     },
   });
 
+  const tipo = form.watch("tipo");
+
   const onSubmit = (values: z.infer<typeof formSchema>) => {
-    // Explicitly create an object with the required properties
-    const incomeData = {
+    addMonthlyIncome({
       description: values.description,
       amount: values.amount,
-    };
-    
-    addMonthlyIncome(incomeData);
+      tipo: values.tipo,
+      ...(values.tipo === "expense" && values.categoryId ? { categoryId: values.categoryId } : {}),
+    });
     onClose();
   };
 
   return (
     <div>
-      <h2 className="text-lg font-semibold mb-4">Adicionar nova receita</h2>
+      <h2 className="text-lg font-semibold mb-4">
+        {tipo === "income" ? "Adicionar receita recorrente" : "Adicionar despesa recorrente"}
+      </h2>
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
           <FormField
             control={form.control}
-            name="description"
+            name="tipo"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Descrição</FormLabel>
-                <FormControl>
-                  <Input placeholder="Ex: Salário" {...field} />
-                </FormControl>
+                <FormLabel>Tipo</FormLabel>
+                <Select onValueChange={field.onChange} value={field.value}>
+                  <FormControl>
+                    <SelectTrigger>
+                      <SelectValue />
+                    </SelectTrigger>
+                  </FormControl>
+                  <SelectContent>
+                    <SelectItem value="income">Receita</SelectItem>
+                    <SelectItem value="expense">Despesa</SelectItem>
+                  </SelectContent>
+                </Select>
                 <FormMessage />
               </FormItem>
             )}
@@ -66,10 +88,54 @@ export const FormularioAdicionarReceita = ({ onClose }: FormularioAdicionarRecei
 
           <FormField
             control={form.control}
+            name="description"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Descrição</FormLabel>
+                <FormControl>
+                  <Input
+                    placeholder={tipo === "income" ? "Ex: Salário" : "Ex: Aluguel"}
+                    {...field}
+                  />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+
+          {tipo === "expense" && (
+            <FormField
+              control={form.control}
+              name="categoryId"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Categoria</FormLabel>
+                  <Select onValueChange={field.onChange} value={field.value}>
+                    <FormControl>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Selecione a categoria" />
+                      </SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                      {categorias.map((cat) => (
+                        <SelectItem key={cat.id} value={cat.id}>
+                          {cat.name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+          )}
+
+          <FormField
+            control={form.control}
             name="amount"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Valor</FormLabel>
+                <FormLabel>Valor (R$)</FormLabel>
                 <FormControl>
                   <Input
                     type="number"

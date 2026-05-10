@@ -26,6 +26,7 @@ import {
 import {
   getMonthlyIncome,
   getTotalMonthlyIncome,
+  getTotalMonthlyRecurringExpense,
   addMonthlyIncome,
   updateMonthlyIncome,
   deleteMonthlyIncome,
@@ -47,6 +48,7 @@ interface FinancasContextType {
   receitasMensais: MonthlyIncome[];
   categorias: Category[];
   totalReceitaMensal: number;
+  totalDespesaRecorrente: number;
   metas: MetaComProgresso[];
   resumo: {
     totalReceitas: number;
@@ -92,6 +94,7 @@ export const FinancasProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   const [transacoes, setTransacoes] = useState<Transaction[]>([]);
   const [receitasMensais, setReceitasMensais] = useState<MonthlyIncome[]>([]);
   const [totalReceitaMensal, setTotalReceitaMensal] = useState<number>(0);
+  const [totalDespesaRecorrente, setTotalDespesaRecorrente] = useState<number>(0);
   const [categorias, setCategorias] = useState<Category[]>(defaultCategories);
   const [metas, setMetas] = useState<MetaComProgresso[]>([]);
   const [resumo, setResumo] = useState({
@@ -150,6 +153,7 @@ export const FinancasProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     setTransacoes(txAtuais);
     setReceitasMensais(getMonthlyIncome(emailUsuario));
     setTotalReceitaMensal(getTotalMonthlyIncome(emailUsuario));
+    setTotalDespesaRecorrente(getTotalMonthlyRecurringExpense(emailUsuario));
     setResumo(resumoAtual);
     setCategorias(getCategorias(emailUsuario));
     setMetas(calcularProgresso(metasRaw, txAtuais, resumoAtual));
@@ -404,6 +408,7 @@ export const FinancasProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         receitasMensais,
         categorias,
         totalReceitaMensal,
+        totalDespesaRecorrente,
         resumo,
         addAccount: adicionarConta,
         updateAccount: atualizarConta,

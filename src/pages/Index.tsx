@@ -13,6 +13,7 @@ import { FormularioAdicionarTransacao } from "@/components/formularios/Formulari
 import { FormularioAdicionarTransacaoParcelada } from "@/components/formularios/FormularioAdicionarTransacaoParcelada";
 import { PlusCircle, CreditCard, Plus, ChevronLeft, ChevronRight, List, BarChart3, Target } from "lucide-react";
 import { useIsMobile } from "@/hooks/use-mobile";
+import { useFinancas } from "@/contexts/FinancasContext";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -31,6 +32,8 @@ const Index = () => {
   const [selectedAccount, setSelectedAccount] = useState("all");
   const [currentDate, setCurrentDate] = useState(new Date());
   const isMobile = useIsMobile();
+  const { metas } = useFinancas();
+  const metasCriticas = metas.filter((m) => m.status === "critico").length;
 
   const currentMonth = currentDate.toISOString().substring(0, 7);
   const monthYear = currentDate.toLocaleDateString('pt-BR', { 
@@ -64,6 +67,11 @@ const Index = () => {
             <TabsTrigger value="metas" className="flex items-center gap-2">
               <Target className="w-4 h-4" />
               Metas
+              {metasCriticas > 0 && (
+                <span className="bg-red-500 text-white text-xs rounded-full w-4 h-4 flex items-center justify-center leading-none">
+                  {metasCriticas}
+                </span>
+              )}
             </TabsTrigger>
             <TabsTrigger value="relatorios" className="flex items-center gap-2">
               <BarChart3 className="w-4 h-4" />

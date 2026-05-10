@@ -38,6 +38,8 @@ export interface ReceitaMensal {
   id: string;
   amount: number;
   description: string;
+  tipo: 'income' | 'expense';
+  categoryId?: string;
 }
 
 export interface Meta {
