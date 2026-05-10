@@ -30,6 +30,7 @@ const Index = () => {
   const [activeTab, setActiveTab] = useState("inicio");
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedAccount, setSelectedAccount] = useState("all");
+  const [selectedCategory, setSelectedCategory] = useState("all");
   const [currentDate, setCurrentDate] = useState(new Date());
   const isMobile = useIsMobile();
   const { metas } = useFinancas();
@@ -153,11 +154,14 @@ const Index = () => {
             onSearchChange={setSearchTerm}
             selectedAccount={selectedAccount}
             onAccountChange={setSelectedAccount}
+            selectedCategory={selectedCategory}
+            onCategoryChange={setSelectedCategory}
           />
 
-          <ListaTransacoes 
+          <ListaTransacoes
             searchTerm={searchTerm}
             selectedAccount={selectedAccount}
+            selectedCategory={selectedCategory}
             currentMonth={currentMonth}
           />
 

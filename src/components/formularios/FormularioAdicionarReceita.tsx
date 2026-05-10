@@ -1,5 +1,6 @@
 
 import { useFinancas } from "@/contexts/FinancasContext";
+import { MonthlyIncome } from "@/types/finance";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
@@ -23,6 +24,7 @@ import {
 
 interface FormularioAdicionarReceitaProps {
   onClose: () => void;
+  initialValues?: MonthlyIncome;
 }
 
 const formSchema = z.object({
@@ -32,35 +34,49 @@ const formSchema = z.object({
   categoryId: z.string().optional(),
 });
 
-export const FormularioAdicionarReceita = ({ onClose }: FormularioAdicionarReceitaProps) => {
-  const { addMonthlyIncome, categorias } = useFinancas();
+export const FormularioAdicionarReceita = ({
+  onClose,
+  initialValues,
+}: FormularioAdicionarReceitaProps) => {
+  const { addMonthlyIncome, updateMonthlyIncome, categorias } = useFinancas();
+  const isEditing = !!initialValues;
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
-      tipo: "income",
-      description: "",
-      amount: 0,
-      categoryId: "",
+      tipo: initialValues?.tipo ?? "income",
+      description: initialValues?.description ?? "",
+      amount: initialValues?.amount ?? 0,
+      categoryId: initialValues?.categoryId ?? "",
     },
   });
 
   const tipo = form.watch("tipo");
 
   const onSubmit = (values: z.infer<typeof formSchema>) => {
-    addMonthlyIncome({
+    const payload = {
       description: values.description,
       amount: values.amount,
       tipo: values.tipo,
-      ...(values.tipo === "expense" && values.categoryId ? { categoryId: values.categoryId } : {}),
-    });
+      ...(values.tipo === "expense" && values.categoryId ? { categoryId: values.categoryId } : { categoryId: undefined }),
+    };
+
+    if (isEditing) {
+      updateMonthlyIncome({ ...payload, id: initialValues.id });
+    } else {
+      addMonthlyIncome(payload);
+    }
     onClose();
   };
 
   return (
     <div>
       <h2 className="text-lg font-semibold mb-4">
-        {tipo === "income" ? "Adicionar receita recorrente" : "Adicionar despesa recorrente"}
+        {isEditing
+          ? "Editar transação recorrente"
+          : tipo === "income"
+          ? "Adicionar receita recorrente"
+          : "Adicionar despesa recorrente"}
       </h2>
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
@@ -137,12 +153,7 @@ export const FormularioAdicionarReceita = ({ onClose }: FormularioAdicionarRecei
               <FormItem>
                 <FormLabel>Valor (R$)</FormLabel>
                 <FormControl>
-                  <Input
-                    type="number"
-                    step="0.01"
-                    placeholder="0,00"
-                    {...field}
-                  />
+                  <Input type="number" step="0.01" placeholder="0,00" {...field} />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -153,7 +164,7 @@ export const FormularioAdicionarReceita = ({ onClose }: FormularioAdicionarRecei
             <Button variant="outline" type="button" onClick={onClose}>
               Cancelar
             </Button>
-            <Button type="submit">Adicionar</Button>
+            <Button type="submit">{isEditing ? "Salvar" : "Adicionar"}</Button>
           </div>
         </form>
       </Form>
