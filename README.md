@@ -1,69 +1,85 @@
-# Welcome to your Lovable project
+# Controle Financeiro Pessoal
 
-## Project info
 
-**URL**: https://lovable.dev/projects/9faf77e1-88a8-424f-b033-a4d465b2c96d
+## 📝 Descrição do projeto
 
-## How can I edit this code?
+O **Controle Financeiro Pessoal** é um sistema web para ajudar no planejamento e no acompanhamento das finanças pessoais.
 
-There are several ways of editing your application.
+### Resumo
+- **O que é:** uma aplicação para registrar contas, receitas e despesas, com visão clara do saldo e relatórios mensais.
+- **Objetivo:** facilitar a organização financeira e apoiar decisões de consumo com base em dados reais do mês.
+- **Assunto principal:** educação financeira prática, controle de gastos e construção de hábitos financeiros saudáveis.
 
-**Use Lovable**
+## O que é este projeto?
 
-Simply visit the [Lovable Project](https://lovable.dev/projects/9faf77e1-88a8-424f-b033-a4d465b2c96d) and start prompting.
+O **Controle Financeiro Pessoal** é uma aplicação web para organização financeira do dia a dia. Ele ajuda o usuário a registrar movimentações, acompanhar o saldo e visualizar relatórios para entender melhor para onde o dinheiro está indo.
 
-Changes made via Lovable will be committed automatically to this repo.
+O projeto foi construído com foco em **clareza**, **facilidade de uso** e **evolução contínua**.
 
-**Use your preferred IDE**
+## Objetivo do projeto
 
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
+O objetivo principal é permitir que qualquer pessoa consiga:
 
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
+- organizar suas finanças em um único lugar;
+- registrar receitas e despesas de forma simples;
+- acompanhar saldo e movimentações em tempo real;
+- analisar resultados mensais por categoria;
+- criar uma rotina financeira mais saudável e consciente.
 
-Follow these steps:
+Além do uso prático, o projeto também serve como **base de aprendizado** para evolução técnica em frontend (React + TypeScript) e, futuramente, integração com banco de dados/autenticação.
 
-```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
+## Assunto e proposta
 
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
+Este projeto trata de **educação e organização financeira pessoal**, com foco em:
 
-# Step 3: Install the necessary dependencies.
-npm i
+- controle de gastos;
+- planejamento mensal;
+- análise de comportamento financeiro;
+- suporte a decisões melhores sobre consumo e economia.
 
-# Step 4: Start the development server with auto-reloading and an instant preview.
+## Funcionalidades atuais
+
+- Cadastro e gerenciamento de **contas** (ex.: carteira, conta corrente, poupança).
+- Registro de **transações** (receitas e despesas).
+- Suporte a **despesas parceladas**, com controle das parcelas.
+- Visualização de **resumo financeiro** (entradas, saídas e saldo).
+- **Filtros e listagens** para facilitar busca de transações.
+- Página de **relatórios** para análise mensal por categoria.
+- Página de **perfil** com dados básicos salvos localmente.
+
+## Público-alvo
+
+- Pessoas que querem começar a controlar melhor suas finanças pessoais.
+- Usuários que preferem uma interface simples e objetiva em português.
+- Estudantes/desenvolvedores que querem aprender com um projeto real de gestão financeira.
+
+## Tecnologias principais
+
+- **React + TypeScript**
+- **Vite**
+- **Tailwind CSS**
+- **shadcn/ui + Radix UI**
+- **React Router**
+- **React Query**
+
+## Estrutura resumida
+
+- `src/pages`: páginas principais da aplicação (início, relatórios, perfil etc.).
+- `src/components/painel`: componentes visuais do painel financeiro.
+- `src/components/formularios`: formulários de cadastro e edição.
+- `src/components/transacoes`: componentes de apoio para filtros e resumo.
+- `src/contexts/FinancasContext.tsx`: estado global e ações financeiras.
+- `src/services`: regras de persistência e serviços de domínio.
+
+## Como executar localmente
+
+```bash
+npm install
 npm run dev
 ```
 
-**Edit a file directly in GitHub**
+Para gerar build de produção:
 
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
-
-**Use GitHub Codespaces**
-
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
-
-## What technologies are used for this project?
-
-This project is built with .
-
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
-
-## How can I deploy this project?
-
-Simply open [Lovable](https://lovable.dev/projects/9faf77e1-88a8-424f-b033-a4d465b2c96d) and click on Share -> Publish.
-
-## I want to use a custom domain - is that possible?
-
-We don't support custom domains (yet). If you want to deploy your project under your own domain then we recommend using Netlify. Visit our docs for more details: [Custom domains](https://docs.lovable.dev/tips-tricks/custom-domain/)
+```bash
+npm run build
+```
