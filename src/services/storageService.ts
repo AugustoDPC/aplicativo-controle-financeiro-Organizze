@@ -1,5 +1,6 @@
 import { UserFinancialData, Account, Transaction, MonthlyIncome, Category, CategoryType } from "../types/finance";
 import { addMonths, format } from "date-fns";
+import { dataEhPassadaOuAtual, dataParaIsoDia, obterMesAno } from "@/utils/datas";
 
 // Default categories
 export const defaultCategories: Category[] = [
@@ -219,7 +220,7 @@ export const updateTransaction = (transaction: Transaction, userId?: string): vo
         // Calculate the correct date for this installment
         const installmentDate = new Date(baseDate);
         installmentDate.setMonth(installmentDate.getMonth() + (relatedTransaction.installments!.current - 1));
-        const formattedDate = installmentDate.toISOString().split('T')[0];
+        const formattedDate = dataParaIsoDia(installmentDate);
 
         // Update transaction details with new information
         data.transactions[index] = {
@@ -237,7 +238,7 @@ export const updateTransaction = (transaction: Transaction, userId?: string): vo
 
         // Apply new balance impact if transaction should be applied
         const newDate = new Date(formattedDate);
-        if (newDate <= currentDate) {
+        if (dataEhPassadaOuAtual(formattedDate, currentDate)) {
           const newAccountIndex = data.accounts.findIndex(a => a.id === transaction.accountId);
           if (newAccountIndex !== -1) {
             if (transaction.type === 'income') {
@@ -260,7 +261,7 @@ export const updateTransaction = (transaction: Transaction, userId?: string): vo
       const oldTransactionDate = new Date(oldTransaction.date);
       
       // Revert old transaction balance impact if it was already applied
-      if (oldTransactionDate <= currentDate) {
+      if (dataEhPassadaOuAtual(oldTransaction.date, currentDate)) {
         const oldAccountIndex = data.accounts.findIndex(a => a.id === oldTransaction.accountId);
         if (oldAccountIndex !== -1) {
           if (oldTransaction.type === 'income') {
@@ -272,7 +273,7 @@ export const updateTransaction = (transaction: Transaction, userId?: string): vo
       }
       
       // Apply new transaction balance impact if it should be applied
-      if (transactionDate <= currentDate) {
+      if (dataEhPassadaOuAtual(transaction.date, currentDate)) {
         const newAccountIndex = data.accounts.findIndex(a => a.id === transaction.accountId);
         if (newAccountIndex !== -1) {
           if (transaction.type === 'income') {
@@ -312,7 +313,7 @@ export const deleteTransaction = (transactionId: string, userId?: string): void 
       const currentDate = new Date();
       
       // Only update account balance if the transaction date is in the past or present
-      if (transactionDate <= currentDate) {
+      if (dataEhPassadaOuAtual(relatedTransaction.date, currentDate)) {
         const accountIndex = data.accounts.findIndex(a => a.id === relatedTransaction.accountId);
         if (accountIndex !== -1) {
           if (relatedTransaction.type === 'income') {
@@ -333,7 +334,7 @@ export const deleteTransaction = (transactionId: string, userId?: string): void 
     const transactionDate = new Date(transaction.date);
     const currentDate = new Date();
     
-    if (transactionDate <= currentDate) {
+    if (dataEhPassadaOuAtual(transaction.date, currentDate)) {
       const accountIndex = data.accounts.findIndex(a => a.id === transaction.accountId);
       if (accountIndex !== -1) {
         if (transaction.type === 'income') {
@@ -419,7 +420,7 @@ export const getFinancialSummary = (userId?: string) => {
   // Get total monthly income from monthly income records
   const totalMonthlyIncome = getTotalMonthlyIncome(userId);
   
-  const thisMonth = new Date().toISOString().substring(0, 7); // YYYY-MM
+  const thisMonth = obterMesAno(); // YYYY-MM
   
   const monthlyTransactions = data.transactions.filter(t => 
     t.date.startsWith(thisMonth)
