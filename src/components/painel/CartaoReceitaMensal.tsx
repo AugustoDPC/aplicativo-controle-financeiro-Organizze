@@ -4,7 +4,13 @@ import { formatCurrency } from "@/utils/formatters";
 import { Plus, TrendingUp, TrendingDown, Pencil, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogTitle, DialogDescription, DialogTrigger } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogTitle,
+  DialogDescription,
+  DialogTrigger,
+} from "@/components/ui/dialog";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -19,8 +25,10 @@ import { FormularioAdicionarReceita } from "../formularios/FormularioAdicionarRe
 import { MonthlyIncome } from "@/types/finance";
 
 export const CartaoReceitaMensal = () => {
-  const { receitasMensais, totalReceitaMensal, totalDespesaRecorrente, deleteMonthlyIncome } = useFinancas();
+  const { receitasMensais, totalReceitaMensal, totalDespesaRecorrente, deleteMonthlyIncome } =
+    useFinancas();
   const [isAddOpen, setIsAddOpen] = useState(false);
+  const [editando, setEditando] = useState<MonthlyIncome | null>(null);
   const [confirmarExclusao, setConfirmarExclusao] = useState<string | null>(null);
 
   const receitas = receitasMensais.filter((i) => !i.tipo || i.tipo === "income");
@@ -78,6 +86,7 @@ export const CartaoReceitaMensal = () => {
               <RecorrenteItem
                 key={item.id}
                 item={item}
+                onEditar={() => setEditando(item)}
                 onExcluir={() => setConfirmarExclusao(item.id)}
               />
             ))}
@@ -85,6 +94,7 @@ export const CartaoReceitaMensal = () => {
               <RecorrenteItem
                 key={item.id}
                 item={item}
+                onEditar={() => setEditando(item)}
                 onExcluir={() => setConfirmarExclusao(item.id)}
               />
             ))}
@@ -92,6 +102,21 @@ export const CartaoReceitaMensal = () => {
         )}
       </div>
 
+      {/* Dialog de edição */}
+      <Dialog open={!!editando} onOpenChange={(open) => !open && setEditando(null)}>
+        <DialogContent>
+          <DialogTitle>Editar transação recorrente</DialogTitle>
+          <DialogDescription>Altere os dados da transação recorrente</DialogDescription>
+          {editando && (
+            <FormularioAdicionarReceita
+              initialValues={editando}
+              onClose={() => setEditando(null)}
+            />
+          )}
+        </DialogContent>
+      </Dialog>
+
+      {/* Confirmação de exclusão */}
       <AlertDialog
         open={!!confirmarExclusao}
         onOpenChange={(open) => !open && setConfirmarExclusao(null)}
@@ -123,9 +148,11 @@ export const CartaoReceitaMensal = () => {
 
 function RecorrenteItem({
   item,
+  onEditar,
   onExcluir,
 }: {
   item: MonthlyIncome;
+  onEditar: () => void;
   onExcluir: () => void;
 }) {
   const isExpense = item.tipo === "expense";
@@ -147,8 +174,17 @@ function RecorrenteItem({
       </div>
       <div className="flex items-center gap-1">
         <span className={`font-medium text-sm ${isExpense ? "text-red-500" : "text-green-500"}`}>
-          {isExpense ? "-" : "+"}{formatCurrency(item.amount)}
+          {isExpense ? "-" : "+"}
+          {formatCurrency(item.amount)}
         </span>
+        <Button
+          size="icon"
+          variant="ghost"
+          className="h-6 w-6 opacity-0 group-hover:opacity-100 transition-opacity"
+          onClick={onEditar}
+        >
+          <Pencil className="w-3 h-3" />
+        </Button>
         <Button
           size="icon"
           variant="ghost"
