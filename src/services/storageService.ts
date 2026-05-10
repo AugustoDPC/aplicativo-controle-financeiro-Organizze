@@ -14,6 +14,7 @@ export {
 export {
   getMonthlyIncome,
   getTotalMonthlyIncome,
+  getTotalMonthlyRecurringExpense,
   addMonthlyIncome,
   updateMonthlyIncome,
   deleteMonthlyIncome,

@@ -3,7 +3,7 @@ import { IRepositorio } from "../repositorio/IRepositorio";
 import { repositorio as repo } from "../repositorio/localStorageRepositorio";
 import { obterMesAno } from "@/utils/datas";
 import { defaultCategories } from "./categoriasService";
-import { getTotalMonthlyIncome } from "./receitasService";
+import { getTotalMonthlyIncome, getTotalMonthlyRecurringExpense } from "./receitasService";
 
 export const getFinancialSummary = (
   userId: string,
@@ -18,9 +18,11 @@ export const getFinancialSummary = (
   const thisMonth = obterMesAno();
   const monthlyTransactions = data.transactions.filter((t) => t.date.startsWith(thisMonth));
 
-  const totalExpenses = monthlyTransactions
+  const transactionExpenses = monthlyTransactions
     .filter((t) => t.type === "expense")
     .reduce((sum, t) => sum + t.amount, 0);
+
+  const totalExpenses = transactionExpenses + getTotalMonthlyRecurringExpense(userId, r);
 
   const transactionIncome = monthlyTransactions
     .filter((t) => t.type === "income")

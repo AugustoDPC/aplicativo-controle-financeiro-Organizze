@@ -6,7 +6,14 @@ export const getMonthlyIncome = (userId: string, r: IRepositorio = repo): Monthl
   r.carregar(userId).monthlyIncome;
 
 export const getTotalMonthlyIncome = (userId: string, r: IRepositorio = repo): number =>
-  getMonthlyIncome(userId, r).reduce((sum, i) => sum + i.amount, 0);
+  getMonthlyIncome(userId, r)
+    .filter((i) => !i.tipo || i.tipo === "income")
+    .reduce((sum, i) => sum + i.amount, 0);
+
+export const getTotalMonthlyRecurringExpense = (userId: string, r: IRepositorio = repo): number =>
+  getMonthlyIncome(userId, r)
+    .filter((i) => i.tipo === "expense")
+    .reduce((sum, i) => sum + i.amount, 0);
 
 export const addMonthlyIncome = (
   income: Omit<MonthlyIncome, "id">,
@@ -16,7 +23,7 @@ export const addMonthlyIncome = (
   const data = r.carregar(userId);
   const newIncome: MonthlyIncome = { ...income, id: crypto.randomUUID() };
   data.monthlyIncome.push(newIncome);
-  data.totalIncome = data.monthlyIncome.reduce((sum, i) => sum + i.amount, 0);
+  data.totalIncome = data.monthlyIncome.filter((i) => !i.tipo || i.tipo === "income").reduce((sum, i) => sum + i.amount, 0);
   r.salvar(data, userId);
   return newIncome;
 };
@@ -30,7 +37,7 @@ export const updateMonthlyIncome = (
   const index = data.monthlyIncome.findIndex((i) => i.id === income.id);
   if (index !== -1) {
     data.monthlyIncome[index] = income;
-    data.totalIncome = data.monthlyIncome.reduce((sum, i) => sum + i.amount, 0);
+    data.totalIncome = data.monthlyIncome.filter((i) => !i.tipo || i.tipo === "income").reduce((sum, i) => sum + i.amount, 0);
     r.salvar(data, userId);
   }
 };
@@ -42,6 +49,6 @@ export const deleteMonthlyIncome = (
 ): void => {
   const data = r.carregar(userId);
   data.monthlyIncome = data.monthlyIncome.filter((i) => i.id !== incomeId);
-  data.totalIncome = data.monthlyIncome.reduce((sum, i) => sum + i.amount, 0);
+  data.totalIncome = data.monthlyIncome.filter((i) => !i.tipo || i.tipo === "income").reduce((sum, i) => sum + i.amount, 0);
   r.salvar(data, userId);
 };
