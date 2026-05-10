@@ -40,12 +40,21 @@ export interface ReceitaMensal {
   description: string;
 }
 
+export interface Meta {
+  id: string;
+  tipo: 'limite_categoria' | 'economia';
+  nome: string;
+  categoryId?: string;
+  valorAlvo: number;
+}
+
 export interface DadosFinanceirosUsuario {
   accounts: Conta[];
   transactions: Transacao[];
   monthlyIncome: ReceitaMensal[];
   totalIncome: number;
   categorias?: Categoria[];
+  metas?: Meta[];
 }
 
 // Aliases temporários para migração gradual no restante do código.

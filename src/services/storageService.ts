@@ -19,6 +19,7 @@ export {
   deleteMonthlyIncome,
 } from "./receitasService";
 export { getFinancialSummary } from "./resumoService";
+export { getMetas, addMeta, updateMeta, deleteMeta } from "./metasService";
 
 // Expõe o repositório diretamente para quem precisar de acesso de baixo nível.
 export { repositorio } from "../repositorio/localStorageRepositorio";

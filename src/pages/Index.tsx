@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { FormularioAdicionarTransacao } from "@/components/formularios/FormularioAdicionarTransacao";
 import { FormularioAdicionarTransacaoParcelada } from "@/components/formularios/FormularioAdicionarTransacaoParcelada";
-import { PlusCircle, CreditCard, Plus, ChevronLeft, ChevronRight, List, BarChart3 } from "lucide-react";
+import { PlusCircle, CreditCard, Plus, ChevronLeft, ChevronRight, List, BarChart3, Target } from "lucide-react";
 import { useIsMobile } from "@/hooks/use-mobile";
 import {
   DropdownMenu,
@@ -21,6 +21,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import Relatorios from "./Relatorios";
+import { PainelMetas } from "@/components/metas/PainelMetas";
 
 const Index = () => {
   const [isAddTransactionOpen, setIsAddTransactionOpen] = useState(false);
@@ -51,7 +52,7 @@ const Index = () => {
     <DashboardLayout>
       <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
         <div className="flex justify-between items-center mb-6">
-          <TabsList className="grid w-auto grid-cols-3">
+          <TabsList className="grid w-auto grid-cols-4">
             <TabsTrigger value="inicio" className="flex items-center gap-2">
               <PlusCircle className="w-4 h-4" />
               Início
@@ -59,6 +60,10 @@ const Index = () => {
             <TabsTrigger value="transacoes" className="flex items-center gap-2">
               <List className="w-4 h-4" />
               Lançamentos
+            </TabsTrigger>
+            <TabsTrigger value="metas" className="flex items-center gap-2">
+              <Target className="w-4 h-4" />
+              Metas
             </TabsTrigger>
             <TabsTrigger value="relatorios" className="flex items-center gap-2">
               <BarChart3 className="w-4 h-4" />
@@ -152,6 +157,10 @@ const Index = () => {
             selectedAccount={selectedAccount}
             currentMonth={currentMonth}
           />
+        </TabsContent>
+
+        <TabsContent value="metas">
+          <PainelMetas />
         </TabsContent>
 
         <TabsContent value="relatorios">
