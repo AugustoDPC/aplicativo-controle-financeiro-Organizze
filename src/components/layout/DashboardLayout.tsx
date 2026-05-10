@@ -1,8 +1,10 @@
 
 import React, { useState, useEffect } from "react";
 import { NavLink } from "react-router-dom";
-import { Home, BarChart3, User } from "lucide-react";
+import { Home, BarChart3, User, Sun, Moon } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Button } from "@/components/ui/button";
+import { useTheme } from "@/hooks/use-theme";
 
 interface DashboardLayoutProps {
   children: React.ReactNode;
@@ -16,6 +18,7 @@ const navItems = [
 
 export const DashboardLayout: React.FC<DashboardLayoutProps> = ({ children }) => {
   const [userProfile, setUserProfile] = useState({ name: "user!", avatar: "" });
+  const [tema, alternarTema] = useTheme();
 
   useEffect(() => {
     const savedProfile = localStorage.getItem('userProfile');
@@ -43,18 +46,27 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({ children }) =>
   };
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
       {/* Desktop Sidebar */}
       <div className="hidden md:flex md:w-64 md:flex-col md:fixed md:inset-y-0">
-        <div className="flex-1 flex flex-col min-h-0 bg-white border-r border-gray-200">
+        <div className="flex-1 flex flex-col min-h-0 bg-white dark:bg-gray-800 border-r border-gray-200 dark:border-gray-700">
           <div className="flex-1 flex flex-col pt-5 pb-4 overflow-y-auto">
-            <div className="flex items-center flex-shrink-0 px-4 mb-6">
-              <h1 className="text-xl font-bold text-gray-900">FinanceApp</h1>
+            <div className="flex items-center justify-between flex-shrink-0 px-4 mb-6">
+              <h1 className="text-xl font-bold text-gray-900 dark:text-white">FinanceApp</h1>
+              <Button
+                variant="ghost"
+                size="icon"
+                className="h-8 w-8 text-gray-500 dark:text-gray-400"
+                onClick={alternarTema}
+                title={tema === "dark" ? "Tema claro" : "Tema escuro"}
+              >
+                {tema === "dark" ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+              </Button>
             </div>
 
             {/* User Profile Section */}
             <div className="px-4 mb-6">
-              <div className="flex items-center space-x-3 p-3 bg-gray-50 rounded-lg">
+              <div className="flex items-center space-x-3 p-3 bg-gray-50 dark:bg-gray-700 rounded-lg">
                 <Avatar className="w-12 h-12">
                   <AvatarImage src={userProfile.avatar} alt={userProfile.name} />
                   <AvatarFallback className="text-sm">
@@ -62,7 +74,7 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({ children }) =>
                   </AvatarFallback>
                 </Avatar>
                 <div className="flex-1 min-w-0">
-                  <p className="text-sm font-medium text-gray-900 truncate">
+                  <p className="text-sm font-medium text-gray-900 dark:text-white truncate">
                     {userProfile.name}
                   </p>
                 </div>
@@ -80,7 +92,7 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({ children }) =>
                     `flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
                       isActive
                         ? "bg-primary text-primary-foreground"
-                        : "text-gray-600 hover:bg-gray-100 hover:text-gray-900"
+                        : "text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 hover:text-gray-900 dark:hover:text-white"
                     }`
                   }
                 >
@@ -94,7 +106,7 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({ children }) =>
       </div>
 
       {/* Mobile Bottom Nav */}
-      <nav className="md:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 flex z-10">
+      <nav className="md:hidden fixed bottom-0 left-0 right-0 bg-white dark:bg-gray-800 border-t border-gray-200 dark:border-gray-700 flex z-10">
         {navItems.map(({ to, label, icon: Icon, end }) => (
           <NavLink
             key={to}
@@ -102,7 +114,7 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({ children }) =>
             end={end}
             className={({ isActive }) =>
               `flex-1 flex flex-col items-center py-2 text-xs font-medium transition-colors ${
-                isActive ? "text-primary" : "text-gray-500"
+                isActive ? "text-primary" : "text-gray-500 dark:text-gray-400"
               }`
             }
           >
@@ -110,6 +122,13 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({ children }) =>
             {label}
           </NavLink>
         ))}
+        <button
+          className="flex-1 flex flex-col items-center py-2 text-xs font-medium text-gray-500 dark:text-gray-400"
+          onClick={alternarTema}
+        >
+          {tema === "dark" ? <Sun className="w-5 h-5 mb-1" /> : <Moon className="w-5 h-5 mb-1" />}
+          {tema === "dark" ? "Claro" : "Escuro"}
+        </button>
       </nav>
 
       {/* Main Content */}

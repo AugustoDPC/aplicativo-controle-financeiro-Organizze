@@ -99,8 +99,8 @@ const Relatorios = () => {
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Seção de despesas */}
-        <div className="bg-white rounded-lg shadow-md p-6">
-          <h2 className="text-lg font-semibold mb-4 text-gray-700">Despesas</h2>
+        <div className="bg-white dark:bg-gray-800 rounded-lg shadow-md p-6">
+          <h2 className="text-lg font-semibold mb-4 text-gray-700 dark:text-gray-200">Despesas</h2>
           
           <div className="space-y-3 mb-6">
             {despesasPorCategoria.map((category) => (
@@ -114,7 +114,7 @@ const Relatorios = () => {
                 </div>
                 <div className="text-right">
                   <div className="font-medium">{formatCurrency(category.amount)}</div>
-                  <div className="text-xs text-gray-500">
+                  <div className="text-xs text-gray-500 dark:text-gray-400">
                     {totalDespesas > 0 ? ((category.amount / totalDespesas) * 100).toFixed(1) : 0}%
                   </div>
                 </div>
@@ -145,7 +145,7 @@ const Relatorios = () => {
             </div>
           )}
 
-          <div className="mt-4 pt-4 border-t">
+          <div className="mt-4 pt-4 border-t dark:border-gray-700">
             <div className="flex justify-between items-center font-semibold">
               <span>Total</span>
               <span>R$ {formatCurrency(totalDespesas)}</span>
@@ -154,8 +154,8 @@ const Relatorios = () => {
         </div>
 
         {/* Seção de receitas */}
-        <div className="bg-white rounded-lg shadow-md p-6">
-          <h2 className="text-lg font-semibold mb-4 text-gray-700">Receitas</h2>
+        <div className="bg-white dark:bg-gray-800 rounded-lg shadow-md p-6">
+          <h2 className="text-lg font-semibold mb-4 text-gray-700 dark:text-gray-200">Receitas</h2>
           
           <div className="space-y-3 mb-6">
             {receitasPorCategoria.map((income, index) => (
@@ -169,7 +169,7 @@ const Relatorios = () => {
                 </div>
                 <div className="text-right">
                   <div className="font-medium">{formatCurrency(income.amount)}</div>
-                  <div className="text-xs text-gray-500">
+                  <div className="text-xs text-gray-500 dark:text-gray-400">
                     {totalReceitas > 0 ? ((income.amount / totalReceitas) * 100).toFixed(1) : 0}%
                   </div>
                 </div>
@@ -200,7 +200,7 @@ const Relatorios = () => {
             </div>
           )}
 
-          <div className="mt-4 pt-4 border-t">
+          <div className="mt-4 pt-4 border-t dark:border-gray-700">
             <div className="flex justify-between items-center font-semibold">
               <span>Total</span>
               <span>R$ {formatCurrency(totalReceitas)}</span>

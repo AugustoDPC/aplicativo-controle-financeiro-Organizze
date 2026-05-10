@@ -36,7 +36,7 @@ export const ListaContas = () => {
   };
 
   return (
-    <div className="bg-white rounded-lg shadow-md p-4 mb-4">
+    <div className="bg-white dark:bg-gray-800 rounded-lg shadow-md p-4 mb-4">
       <div className="flex items-center justify-between mb-4">
         <h2 className="font-semibold">Minhas contas</h2>
         <Dialog open={isAddAccountOpen} onOpenChange={setIsAddAccountOpen}>
@@ -55,7 +55,7 @@ export const ListaContas = () => {
 
       <div className="space-y-4">
         {contas.length === 0 ? (
-          <div className="text-center text-gray-500 py-4">
+          <div className="text-center text-gray-500 dark:text-gray-400 py-4">
             <p>Nenhuma conta cadastrada</p>
           </div>
         ) : (
@@ -68,7 +68,7 @@ export const ListaContas = () => {
                 {getAccountIcon(account.type)}
                 <div>
                   <p className="font-medium">{account.name}</p>
-                  <p className="text-xs text-gray-500">
+                  <p className="text-xs text-gray-500 dark:text-gray-400">
                     {account.type === "checking"
                       ? "Conta Corrente"
                       : account.type === "savings"

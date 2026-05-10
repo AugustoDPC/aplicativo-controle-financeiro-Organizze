@@ -80,9 +80,9 @@ export const TransacoesRecentes = ({ onViewAll }: TransacoesRecentesProps) => {
 
   if (transacoesOrdenadas.length === 0) {
     return (
-      <div className="bg-white rounded-lg shadow-md p-4">
+      <div className="bg-white dark:bg-gray-800 rounded-lg shadow-md p-4">
         <h2 className="font-semibold mb-4">Transações recentes</h2>
-        <div className="text-center text-gray-500 py-8">
+        <div className="text-center text-gray-500 dark:text-gray-400 py-8">
           <p>Nenhuma transação registrada ainda</p>
         </div>
       </div>
@@ -110,7 +110,7 @@ export const TransacoesRecentes = ({ onViewAll }: TransacoesRecentesProps) => {
                 </div>
                 <div>
                   <p className="font-medium">{transaction.description}</p>
-                  <p className="text-xs text-gray-500">{formatDate(transaction.date)}</p>
+                  <p className="text-xs text-gray-500 dark:text-gray-400">{formatDate(transaction.date)}</p>
                 </div>
               </div>
               <div className={`font-medium ${transaction.type === 'income' ? 'text-green-500' : 'text-red-500'}`}>
