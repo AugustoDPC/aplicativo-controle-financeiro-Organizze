@@ -2,11 +2,12 @@
 import { useFinancas } from "@/contexts/FinancasContext";
 import { Account } from "@/types/finance";
 import { formatCurrency } from "@/utils/formatters";
-import { 
-  CreditCard, 
+import {
+  CreditCard,
   PiggyBank,
   Briefcase,
   Building,
+  Building2,
   Plus,
   Trash2,
 } from "lucide-react";
@@ -55,8 +56,17 @@ export const ListaContas = () => {
 
       <div className="space-y-4">
         {contas.length === 0 ? (
-          <div className="text-center text-gray-500 dark:text-gray-400 py-4">
-            <p>Nenhuma conta cadastrada</p>
+          <div className="flex flex-col items-center justify-center py-8 gap-3">
+            <div className="w-14 h-14 rounded-full bg-gray-100 dark:bg-gray-700 flex items-center justify-center">
+              <Building2 className="w-7 h-7 text-gray-400 dark:text-gray-500" />
+            </div>
+            <div className="text-center">
+              <p className="font-medium text-gray-700 dark:text-gray-300">Nenhuma conta cadastrada</p>
+              <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">Adicione uma conta para começar</p>
+            </div>
+            <Button onClick={() => setIsAddAccountOpen(true)} className="mt-1">
+              Adicionar conta
+            </Button>
           </div>
         ) : (
           contas.map((account) => (
@@ -116,14 +126,6 @@ export const ListaContas = () => {
           ))
         )}
 
-        {contas.length === 0 && (
-          <Button 
-            onClick={() => setIsAddAccountOpen(true)}
-            className="w-full"
-          >
-            Adicionar conta
-          </Button>
-        )}
       </div>
     </div>
   );
