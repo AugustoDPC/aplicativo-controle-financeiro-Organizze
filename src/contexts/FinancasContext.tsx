@@ -8,26 +8,23 @@ import {
   CategoryType, 
   UserFinancialData 
 } from "../types/finance";
+import { defaultCategories } from "../services/categoriasService";
+import { getAccounts, addAccount, updateAccount, deleteAccount } from "../services/contasService";
 import {
-  getFinancialData,
-  saveFinancialData,
-  getAccounts,
-  addAccount,
-  updateAccount,
-  deleteAccount,
   getTransactions,
   addTransaction,
   addInstallmentTransaction,
   updateTransaction,
   deleteTransaction,
+} from "../services/transacoesService";
+import {
   getMonthlyIncome,
   getTotalMonthlyIncome,
   addMonthlyIncome,
   updateMonthlyIncome,
   deleteMonthlyIncome,
-  getFinancialSummary,
-  defaultCategories
-} from "../services/storageService";
+} from "../services/receitasService";
+import { getFinancialSummary } from "../services/resumoService";
 import { useToast } from "@/hooks/use-toast";
 
 interface FinancasContextType {
