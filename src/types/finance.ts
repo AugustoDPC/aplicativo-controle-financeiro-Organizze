@@ -7,21 +7,14 @@ export interface Conta {
   color?: string;
 }
 
-export type TipoCategoria = 
-  | 'education'
-  | 'food'
-  | 'health'
-  | 'transport'
-  | 'leisure'
-  | 'investment'
-  | 'pets'
-  | 'other';
+export type TipoCategoria = string;
 
 export interface Categoria {
-  id: TipoCategoria;
+  id: string;
   name: string;
   color: string;
   icon: string;
+  custom?: boolean;
 }
 
 export interface Transacao {
@@ -52,6 +45,7 @@ export interface DadosFinanceirosUsuario {
   transactions: Transacao[];
   monthlyIncome: ReceitaMensal[];
   totalIncome: number;
+  categorias?: Categoria[];
 }
 
 // Aliases temporários para migração gradual no restante do código.

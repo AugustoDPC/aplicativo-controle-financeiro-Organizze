@@ -21,7 +21,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { defaultCategories } from "@/services/storageService";
 import { format } from "date-fns";
 import { CreditCard } from "lucide-react";
 import { formatCurrency } from "@/utils/formatters";
@@ -40,7 +39,7 @@ const formSchema = z.object({
 });
 
 export const FormularioAdicionarTransacaoParcelada = ({ onClose }: FormularioAdicionarTransacaoParceladaProps) => {
-  const { addInstallmentTransaction, contas } = useFinancas();
+  const { addInstallmentTransaction, contas, categorias } = useFinancas();
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -216,7 +215,7 @@ export const FormularioAdicionarTransacaoParcelada = ({ onClose }: FormularioAdi
                     </SelectTrigger>
                   </FormControl>
                   <SelectContent>
-                    {defaultCategories.map((category) => (
+                    {categorias.map((category) => (
                       <SelectItem key={category.id} value={category.id}>
                         {category.name}
                       </SelectItem>

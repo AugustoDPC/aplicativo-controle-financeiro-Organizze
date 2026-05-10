@@ -8,7 +8,13 @@ import {
   CategoryType, 
   UserFinancialData 
 } from "../types/finance";
-import { defaultCategories } from "../services/categoriasService";
+import {
+  getCategorias,
+  addCategoria,
+  updateCategoria,
+  deleteCategoria,
+  defaultCategories,
+} from "../services/categoriasService";
 import { getAccounts, addAccount, updateAccount, deleteAccount } from "../services/contasService";
 import {
   getTransactions,
@@ -61,6 +67,9 @@ interface FinancasContextType {
   addMonthlyIncome: (income: Omit<MonthlyIncome, "id">) => void;
   updateMonthlyIncome: (income: MonthlyIncome) => void;
   deleteMonthlyIncome: (incomeId: string) => void;
+  addCategoria: (categoria: Omit<Category, "id" | "custom">) => void;
+  updateCategoria: (categoria: Category) => void;
+  deleteCategoria: (categoriaId: string) => void;
   refreshData: () => void;
 }
 
@@ -71,6 +80,7 @@ export const FinancasProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   const [transacoes, setTransacoes] = useState<Transaction[]>([]);
   const [receitasMensais, setReceitasMensais] = useState<MonthlyIncome[]>([]);
   const [totalReceitaMensal, setTotalReceitaMensal] = useState<number>(0);
+  const [categorias, setCategorias] = useState<Category[]>(defaultCategories);
   const [resumo, setResumo] = useState({
     totalIncome: 0,
     totalExpenses: 0,
@@ -87,17 +97,12 @@ export const FinancasProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   const emailUsuario = "default_user"; // Usa um e-mail padrão.
 
   const atualizarDados = () => {
-    const contas = getAccounts(emailUsuario);
-    const transacoes = getTransactions(emailUsuario);
-    const receitasMensais = getMonthlyIncome(emailUsuario);
-    const totalReceitaMensal = getTotalMonthlyIncome(emailUsuario);
-    const resumo = getFinancialSummary(emailUsuario);
-
-    setContas(contas);
-    setTransacoes(transacoes);
-    setReceitasMensais(receitasMensais);
-    setTotalReceitaMensal(totalReceitaMensal);
-    setResumo(resumo);
+    setContas(getAccounts(emailUsuario));
+    setTransacoes(getTransactions(emailUsuario));
+    setReceitasMensais(getMonthlyIncome(emailUsuario));
+    setTotalReceitaMensal(getTotalMonthlyIncome(emailUsuario));
+    setResumo(getFinancialSummary(emailUsuario));
+    setCategorias(getCategorias(emailUsuario));
   };
 
   useEffect(() => {
@@ -281,13 +286,43 @@ export const FinancasProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     }
   };
 
+  const adicionarCategoria = (categoria: Omit<Category, "id" | "custom">) => {
+    try {
+      addCategoria(categoria, emailUsuario);
+      atualizarDados();
+      toast({ title: "Categoria criada", description: `"${categoria.name}" foi adicionada.` });
+    } catch {
+      toast({ title: "Erro", description: "Não foi possível criar a categoria.", variant: "destructive" });
+    }
+  };
+
+  const editarCategoria = (categoria: Category) => {
+    try {
+      updateCategoria(categoria, emailUsuario);
+      atualizarDados();
+      toast({ title: "Categoria atualizada", description: `"${categoria.name}" foi atualizada.` });
+    } catch {
+      toast({ title: "Erro", description: "Não foi possível atualizar a categoria.", variant: "destructive" });
+    }
+  };
+
+  const removerCategoria = (categoriaId: string) => {
+    try {
+      deleteCategoria(categoriaId, emailUsuario);
+      atualizarDados();
+      toast({ title: "Categoria removida", description: "A categoria foi removida." });
+    } catch {
+      toast({ title: "Erro", description: "Não foi possível remover a categoria.", variant: "destructive" });
+    }
+  };
+
   return (
     <FinancasContext.Provider
       value={{
         contas,
         transacoes,
         receitasMensais,
-        categorias: defaultCategories,
+        categorias,
         totalReceitaMensal,
         resumo,
         addAccount: adicionarConta,
@@ -300,6 +335,9 @@ export const FinancasProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         addMonthlyIncome: adicionarReceitaMensal,
         updateMonthlyIncome: atualizarReceitaMensal,
         deleteMonthlyIncome: removerReceitaMensal,
+        addCategoria: adicionarCategoria,
+        updateCategoria: editarCategoria,
+        deleteCategoria: removerCategoria,
         refreshData: atualizarDados,
       }}
     >
