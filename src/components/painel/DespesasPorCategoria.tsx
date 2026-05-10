@@ -3,6 +3,7 @@ import { useFinancas } from "@/contexts/FinancasContext";
 import { CategoryType } from "@/types/finance";
 import { formatCurrency } from "@/utils/formatters";
 import { PieChart, Pie, Cell, ResponsiveContainer, Legend, Tooltip } from "recharts";
+import { PieChart as PieChartIcon } from "lucide-react";
 
 export const DespesasPorCategoria = () => {
   const { resumo } = useFinancas();
@@ -10,13 +11,19 @@ export const DespesasPorCategoria = () => {
   // Filtra categorias com despesas acima de zero.
   const data = resumo.expensesByCategory.filter(cat => cat.amount > 0);
   
-  // If no expenses, show a message
+  // If no expenses, show improved empty state
   if (data.length === 0) {
     return (
       <div className="bg-white dark:bg-gray-800 rounded-lg shadow-md p-4 mb-4">
         <h2 className="font-semibold mb-4">Maiores gastos por categoria</h2>
-        <div className="text-center text-gray-500 dark:text-gray-400 py-8">
-          <p>Nenhum gasto registrado ainda</p>
+        <div className="flex flex-col items-center justify-center py-8 gap-3">
+          <div className="w-14 h-14 rounded-full bg-gray-100 dark:bg-gray-700 flex items-center justify-center">
+            <PieChartIcon className="w-7 h-7 text-gray-400 dark:text-gray-500" />
+          </div>
+          <div className="text-center">
+            <p className="font-medium text-gray-700 dark:text-gray-300">Sem despesas no período</p>
+            <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">Nenhuma despesa registrada neste mês</p>
+          </div>
         </div>
       </div>
     );

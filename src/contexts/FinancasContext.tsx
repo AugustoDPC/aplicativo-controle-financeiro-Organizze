@@ -35,6 +35,7 @@ import { getFinancialSummary } from "../services/resumoService";
 import { getMetas, addMeta, updateMeta, deleteMeta } from "../services/metasService";
 import { obterMesAno } from "@/utils/datas";
 import { useToast } from "@/hooks/use-toast";
+import { criarNotificador } from "@/utils/notificacoes";
 
 export interface MetaComProgresso extends Meta {
   valorAtual: number;
@@ -110,6 +111,7 @@ export const FinancasProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   });
   
   const { toast } = useToast();
+  const notif = criarNotificador(toast);
   const emailUsuario = "default_user"; // Usa um e-mail padrão.
 
   const calcularProgresso = (
@@ -167,16 +169,9 @@ export const FinancasProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     try {
       addAccount(account, emailUsuario);
       atualizarDados();
-      toast({
-        title: "Conta adicionada",
-        description: "A conta foi adicionada com sucesso.",
-      });
+      notif.contaAdicionada();
     } catch (error) {
-      toast({
-        title: "Erro",
-        description: "Não foi possível adicionar a conta.",
-        variant: "destructive",
-      });
+      notif.erroConta();
     }
   };
 
@@ -184,16 +179,9 @@ export const FinancasProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     try {
       updateAccount(account, emailUsuario);
       atualizarDados();
-      toast({
-        title: "Conta atualizada",
-        description: "A conta foi atualizada com sucesso.",
-      });
+      notif.contaAtualizada();
     } catch (error) {
-      toast({
-        title: "Erro",
-        description: "Não foi possível atualizar a conta.",
-        variant: "destructive",
-      });
+      notif.erroConta();
     }
   };
 
@@ -201,16 +189,9 @@ export const FinancasProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     try {
       deleteAccount(accountId, emailUsuario);
       atualizarDados();
-      toast({
-        title: "Conta removida",
-        description: "A conta foi removida com sucesso.",
-      });
+      notif.contaRemovida();
     } catch (error) {
-      toast({
-        title: "Erro",
-        description: "Não foi possível remover a conta.",
-        variant: "destructive",
-      });
+      notif.erroConta();
     }
   };
 
@@ -218,16 +199,9 @@ export const FinancasProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     try {
       addTransaction(transaction, emailUsuario);
       atualizarDados();
-      toast({
-        title: "Transação adicionada",
-        description: "A transação foi adicionada com sucesso.",
-      });
+      notif.transacaoAdicionada();
     } catch (error) {
-      toast({
-        title: "Erro",
-        description: "Não foi possível adicionar a transação.",
-        variant: "destructive",
-      });
+      notif.erroTransacao();
     }
   };
 
@@ -242,16 +216,12 @@ export const FinancasProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     try {
       addInstallmentTransaction(data, emailUsuario);
       atualizarDados();
-      toast({
-        title: "Despesa parcelada adicionada",
-        description: `${data.installments} parcelas de ${formatCurrency(data.totalAmount / data.installments)} foram criadas.`,
-      });
+      notif.sucesso(
+        "Despesa parcelada adicionada",
+        `${data.installments} parcelas de ${formatCurrency(data.totalAmount / data.installments)} foram criadas.`,
+      );
     } catch (error) {
-      toast({
-        title: "Erro",
-        description: "Não foi possível adicionar a despesa parcelada.",
-        variant: "destructive",
-      });
+      notif.erroTransacao();
     }
   };
 
@@ -259,16 +229,9 @@ export const FinancasProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     try {
       updateTransaction(transaction, emailUsuario);
       atualizarDados();
-      toast({
-        title: "Transação atualizada",
-        description: "A transação foi atualizada com sucesso.",
-      });
+      notif.transacaoAtualizada();
     } catch (error) {
-      toast({
-        title: "Erro",
-        description: "Não foi possível atualizar a transação.",
-        variant: "destructive",
-      });
+      notif.erroTransacao();
     }
   };
 
@@ -276,16 +239,9 @@ export const FinancasProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     try {
       deleteTransaction(transactionId, emailUsuario);
       atualizarDados();
-      toast({
-        title: "Transação removida",
-        description: "A transação foi removida com sucesso.",
-      });
+      notif.transacaoRemovida();
     } catch (error) {
-      toast({
-        title: "Erro",
-        description: "Não foi possível remover a transação.",
-        variant: "destructive",
-      });
+      notif.erroTransacao();
     }
   };
 
@@ -293,16 +249,9 @@ export const FinancasProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     try {
       addMonthlyIncome(income, emailUsuario);
       atualizarDados();
-      toast({
-        title: "Receita adicionada",
-        description: "A receita foi adicionada com sucesso.",
-      });
+      notif.receitaAdicionada();
     } catch (error) {
-      toast({
-        title: "Erro",
-        description: "Não foi possível adicionar a receita.",
-        variant: "destructive",
-      });
+      notif.erroReceita();
     }
   };
 
@@ -310,16 +259,9 @@ export const FinancasProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     try {
       updateMonthlyIncome(income, emailUsuario);
       atualizarDados();
-      toast({
-        title: "Receita atualizada",
-        description: "A receita foi atualizada com sucesso.",
-      });
+      notif.receitaAtualizada();
     } catch (error) {
-      toast({
-        title: "Erro",
-        description: "Não foi possível atualizar a receita.",
-        variant: "destructive",
-      });
+      notif.erroReceita();
     }
   };
 
@@ -327,16 +269,9 @@ export const FinancasProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     try {
       deleteMonthlyIncome(incomeId, emailUsuario);
       atualizarDados();
-      toast({
-        title: "Receita removida",
-        description: "A receita foi removida com sucesso.",
-      });
+      notif.receitaRemovida();
     } catch (error) {
-      toast({
-        title: "Erro",
-        description: "Não foi possível remover a receita.",
-        variant: "destructive",
-      });
+      notif.erroReceita();
     }
   };
 
@@ -344,9 +279,9 @@ export const FinancasProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     try {
       addCategoria(categoria, emailUsuario);
       atualizarDados();
-      toast({ title: "Categoria criada", description: `"${categoria.name}" foi adicionada.` });
+      notif.categoriaAdicionada(categoria.name);
     } catch {
-      toast({ title: "Erro", description: "Não foi possível criar a categoria.", variant: "destructive" });
+      notif.erroCategoria();
     }
   };
 
@@ -354,9 +289,9 @@ export const FinancasProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     try {
       updateCategoria(categoria, emailUsuario);
       atualizarDados();
-      toast({ title: "Categoria atualizada", description: `"${categoria.name}" foi atualizada.` });
+      notif.categoriaAtualizada(categoria.name);
     } catch {
-      toast({ title: "Erro", description: "Não foi possível atualizar a categoria.", variant: "destructive" });
+      notif.erroCategoria();
     }
   };
 
@@ -364,9 +299,9 @@ export const FinancasProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     try {
       deleteCategoria(categoriaId, emailUsuario);
       atualizarDados();
-      toast({ title: "Categoria removida", description: "A categoria foi removida." });
+      notif.categoriaRemovida();
     } catch {
-      toast({ title: "Erro", description: "Não foi possível remover a categoria.", variant: "destructive" });
+      notif.erroCategoria();
     }
   };
 
@@ -374,9 +309,9 @@ export const FinancasProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     try {
       addMeta(meta, emailUsuario);
       atualizarDados();
-      toast({ title: "Meta criada", description: `"${meta.nome}" foi adicionada.` });
+      notif.metaCriada(meta.nome);
     } catch {
-      toast({ title: "Erro", description: "Não foi possível criar a meta.", variant: "destructive" });
+      notif.erroMeta();
     }
   };
 
@@ -384,9 +319,9 @@ export const FinancasProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     try {
       updateMeta(meta, emailUsuario);
       atualizarDados();
-      toast({ title: "Meta atualizada", description: `"${meta.nome}" foi atualizada.` });
+      notif.metaAtualizada(meta.nome);
     } catch {
-      toast({ title: "Erro", description: "Não foi possível atualizar a meta.", variant: "destructive" });
+      notif.erroMeta();
     }
   };
 
@@ -394,9 +329,9 @@ export const FinancasProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     try {
       deleteMeta(metaId, emailUsuario);
       atualizarDados();
-      toast({ title: "Meta removida", description: "A meta foi removida." });
+      notif.metaRemovida();
     } catch {
-      toast({ title: "Erro", description: "Não foi possível remover a meta.", variant: "destructive" });
+      notif.erroMeta();
     }
   };
 
