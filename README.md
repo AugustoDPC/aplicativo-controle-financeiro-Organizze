@@ -1,18 +1,49 @@
 # Controle Financeiro Pessoal
 
-Aplicação web para organizar finanças pessoais, com foco em simplicidade no dia a dia: cadastro de contas, registro de receitas e despesas, acompanhamento de saldo e visualização de relatórios mensais.
+## O que é este projeto?
 
-## ✨ O que o projeto oferece
+O **Controle Financeiro Pessoal** é uma aplicação web para organização financeira do dia a dia. Ele ajuda o usuário a registrar movimentações, acompanhar o saldo e visualizar relatórios para entender melhor para onde o dinheiro está indo.
+
+O projeto foi construído com foco em **clareza**, **facilidade de uso** e **evolução contínua**.
+
+## Objetivo do projeto
+
+O objetivo principal é permitir que qualquer pessoa consiga:
+
+- organizar suas finanças em um único lugar;
+- registrar receitas e despesas de forma simples;
+- acompanhar saldo e movimentações em tempo real;
+- analisar resultados mensais por categoria;
+- criar uma rotina financeira mais saudável e consciente.
+
+Além do uso prático, o projeto também serve como **base de aprendizado** para evolução técnica em frontend (React + TypeScript) e, futuramente, integração com banco de dados/autenticação.
+
+## Assunto e proposta
+
+Este projeto trata de **educação e organização financeira pessoal**, com foco em:
+
+- controle de gastos;
+- planejamento mensal;
+- análise de comportamento financeiro;
+- suporte a decisões melhores sobre consumo e economia.
+
+## Funcionalidades atuais
 
 - Cadastro e gerenciamento de **contas** (ex.: carteira, conta corrente, poupança).
 - Registro de **transações** (receitas e despesas).
-- Suporte a **despesas parceladas**, com controle de parcelas.
+- Suporte a **despesas parceladas**, com controle das parcelas.
 - Visualização de **resumo financeiro** (entradas, saídas e saldo).
-- **Filtros e listagens** para facilitar buscas por transações.
+- **Filtros e listagens** para facilitar busca de transações.
 - Página de **relatórios** para análise mensal por categoria.
-- Página de **perfil** com dados básicos do usuário salvos localmente.
+- Página de **perfil** com dados básicos salvos localmente.
 
-## 🧱 Tecnologias principais
+## Público-alvo
+
+- Pessoas que querem começar a controlar melhor suas finanças pessoais.
+- Usuários que preferem uma interface simples e objetiva em português.
+- Estudantes/desenvolvedores que querem aprender com um projeto real de gestão financeira.
+
+## Tecnologias principais
 
 - **React + TypeScript**
 - **Vite**
@@ -21,16 +52,16 @@ Aplicação web para organizar finanças pessoais, com foco em simplicidade no d
 - **React Router**
 - **React Query**
 
-## 📁 Estrutura resumida
+## Estrutura resumida
 
-- `src/pages`: páginas principais da aplicação (início, relatórios, perfil, etc.).
+- `src/pages`: páginas principais da aplicação (início, relatórios, perfil etc.).
 - `src/components/painel`: componentes visuais do painel financeiro.
 - `src/components/formularios`: formulários de cadastro e edição.
-- `src/components/transacoes`: componentes de apoio para filtros e resumo de transações.
+- `src/components/transacoes`: componentes de apoio para filtros e resumo.
 - `src/contexts/FinancasContext.tsx`: estado global e ações financeiras.
 - `src/services`: regras de persistência e serviços de domínio.
 
-## ▶️ Como executar localmente
+## Como executar localmente
 
 ```bash
 npm install
@@ -42,7 +73,3 @@ Para gerar build de produção:
 ```bash
 npm run build
 ```
-
-## 🎯 Objetivo do projeto
-
-Servir como base de estudo e evolução para um sistema de finanças pessoais em português, com arquitetura simples, componentes reutilizáveis e espaço para expansão futura (ex.: autenticação e banco de dados).
