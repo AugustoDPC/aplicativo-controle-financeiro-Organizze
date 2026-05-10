@@ -43,13 +43,13 @@ export const CartaoSaldo = () => {
   const monthlyTotals = getCurrentMonthTotals();
 
   return (
-    <div className="bg-white rounded-lg shadow-md p-4 mb-4">
+    <div className="bg-white dark:bg-gray-800 rounded-lg shadow-md p-4 mb-4">
       <div className="flex justify-end items-center mb-2">
         <button onClick={toggleBalanceVisibility}>
           {showBalance ? (
-            <Eye className="w-4 h-4 text-gray-500" />
+            <Eye className="w-4 h-4 text-gray-500 dark:text-gray-400" />
           ) : (
-            <EyeOff className="w-4 h-4 text-gray-500" />
+            <EyeOff className="w-4 h-4 text-gray-500 dark:text-gray-400" />
           )}
         </button>
       </div>
@@ -64,13 +64,13 @@ export const CartaoSaldo = () => {
       </div>
       <div className="flex justify-between text-sm">
         <div>
-          <p className="text-gray-500">receita mensal</p>
+          <p className="text-gray-500 dark:text-gray-400">receita mensal</p>
           <p className="text-green-500">
             + {showBalance ? formatCurrency(monthlyTotals.income) : "••••••"}
           </p>
         </div>
         <div>
-          <p className="text-gray-500">despesas mensais</p>
+          <p className="text-gray-500 dark:text-gray-400">despesas mensais</p>
           <p className="text-red-500">
             - {showBalance ? formatCurrency(monthlyTotals.expenses) : "••••••"}
           </p>

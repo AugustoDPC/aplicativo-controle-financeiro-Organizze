@@ -22,7 +22,6 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { defaultCategories } from "@/services/storageService";
 import { format } from "date-fns";
 
 interface FormularioAdicionarTransacaoProps {
@@ -186,7 +185,7 @@ export const FormularioAdicionarTransacao = ({ onClose }: FormularioAdicionarTra
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent>
-                      {defaultCategories.map((category) => (
+                      {categorias.map((category) => (
                         <SelectItem key={category.id} value={category.id}>
                           {category.name}
                         </SelectItem>

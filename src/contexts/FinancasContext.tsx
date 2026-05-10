@@ -1,34 +1,45 @@
 
 import React, { createContext, useContext, useEffect, useState } from "react";
-import { 
-  Account, 
-  Transaction, 
-  MonthlyIncome, 
-  Category, 
-  CategoryType, 
-  UserFinancialData 
+import {
+  Account,
+  Transaction,
+  MonthlyIncome,
+  Category,
+  CategoryType,
+  Meta,
 } from "../types/finance";
 import {
-  getFinancialData,
-  saveFinancialData,
-  getAccounts,
-  addAccount,
-  updateAccount,
-  deleteAccount,
+  getCategorias,
+  addCategoria,
+  updateCategoria,
+  deleteCategoria,
+  defaultCategories,
+} from "../services/categoriasService";
+import { getAccounts, addAccount, updateAccount, deleteAccount } from "../services/contasService";
+import {
   getTransactions,
   addTransaction,
   addInstallmentTransaction,
   updateTransaction,
   deleteTransaction,
+} from "../services/transacoesService";
+import {
   getMonthlyIncome,
   getTotalMonthlyIncome,
   addMonthlyIncome,
   updateMonthlyIncome,
   deleteMonthlyIncome,
-  getFinancialSummary,
-  defaultCategories
-} from "../services/storageService";
+} from "../services/receitasService";
+import { getFinancialSummary } from "../services/resumoService";
+import { getMetas, addMeta, updateMeta, deleteMeta } from "../services/metasService";
+import { obterMesAno } from "@/utils/datas";
 import { useToast } from "@/hooks/use-toast";
+
+export interface MetaComProgresso extends Meta {
+  valorAtual: number;
+  percentual: number;
+  status: 'ok' | 'atencao' | 'critico';
+}
 
 interface FinancasContextType {
   contas: Account[];
@@ -36,6 +47,7 @@ interface FinancasContextType {
   receitasMensais: MonthlyIncome[];
   categorias: Category[];
   totalReceitaMensal: number;
+  metas: MetaComProgresso[];
   resumo: {
     totalReceitas: number;
     totalDespesas: number;
@@ -64,6 +76,12 @@ interface FinancasContextType {
   addMonthlyIncome: (income: Omit<MonthlyIncome, "id">) => void;
   updateMonthlyIncome: (income: MonthlyIncome) => void;
   deleteMonthlyIncome: (incomeId: string) => void;
+  addCategoria: (categoria: Omit<Category, "id" | "custom">) => void;
+  updateCategoria: (categoria: Category) => void;
+  deleteCategoria: (categoriaId: string) => void;
+  addMeta: (meta: Omit<Meta, "id">) => void;
+  updateMeta: (meta: Meta) => void;
+  deleteMeta: (metaId: string) => void;
   refreshData: () => void;
 }
 
@@ -74,6 +92,8 @@ export const FinancasProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   const [transacoes, setTransacoes] = useState<Transaction[]>([]);
   const [receitasMensais, setReceitasMensais] = useState<MonthlyIncome[]>([]);
   const [totalReceitaMensal, setTotalReceitaMensal] = useState<number>(0);
+  const [categorias, setCategorias] = useState<Category[]>(defaultCategories);
+  const [metas, setMetas] = useState<MetaComProgresso[]>([]);
   const [resumo, setResumo] = useState({
     totalIncome: 0,
     totalExpenses: 0,
@@ -89,18 +109,50 @@ export const FinancasProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   const { toast } = useToast();
   const emailUsuario = "default_user"; // Usa um e-mail padrão.
 
-  const atualizarDados = () => {
-    const contas = getAccounts(emailUsuario);
-    const transacoes = getTransactions(emailUsuario);
-    const receitasMensais = getMonthlyIncome(emailUsuario);
-    const totalReceitaMensal = getTotalMonthlyIncome(emailUsuario);
-    const resumo = getFinancialSummary(emailUsuario);
+  const calcularProgresso = (
+    metasRaw: Meta[],
+    transacoesAtuais: Transaction[],
+    resumoAtual: ReturnType<typeof getFinancialSummary>,
+  ): MetaComProgresso[] => {
+    const mesAtual = obterMesAno();
+    const txMes = transacoesAtuais.filter((t) => t.date.startsWith(mesAtual));
 
-    setContas(contas);
-    setTransacoes(transacoes);
-    setReceitasMensais(receitasMensais);
-    setTotalReceitaMensal(totalReceitaMensal);
-    setResumo(resumo);
+    return metasRaw.map((meta) => {
+      let valorAtual = 0;
+
+      if (meta.tipo === "limite_categoria") {
+        valorAtual = txMes
+          .filter((t) => t.type === "expense" && t.categoryId === meta.categoryId)
+          .reduce((s, t) => s + t.amount, 0);
+      } else {
+        valorAtual = Math.max(0, resumoAtual.totalIncome - resumoAtual.totalExpenses);
+      }
+
+      const percentual = meta.valorAlvo > 0
+        ? Math.min(Math.round((valorAtual / meta.valorAlvo) * 100), 999)
+        : 0;
+
+      const status =
+        meta.tipo === "limite_categoria"
+          ? percentual >= 90 ? "critico" : percentual >= 70 ? "atencao" : "ok"
+          : percentual >= 100 ? "ok" : percentual >= 70 ? "atencao" : "critico";
+
+      return { ...meta, valorAtual, percentual, status };
+    });
+  };
+
+  const atualizarDados = () => {
+    const txAtuais = getTransactions(emailUsuario);
+    const resumoAtual = getFinancialSummary(emailUsuario);
+    const metasRaw = getMetas(emailUsuario);
+
+    setContas(getAccounts(emailUsuario));
+    setTransacoes(txAtuais);
+    setReceitasMensais(getMonthlyIncome(emailUsuario));
+    setTotalReceitaMensal(getTotalMonthlyIncome(emailUsuario));
+    setResumo(resumoAtual);
+    setCategorias(getCategorias(emailUsuario));
+    setMetas(calcularProgresso(metasRaw, txAtuais, resumoAtual));
   };
 
   useEffect(() => {
@@ -284,13 +336,73 @@ export const FinancasProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     }
   };
 
+  const adicionarCategoria = (categoria: Omit<Category, "id" | "custom">) => {
+    try {
+      addCategoria(categoria, emailUsuario);
+      atualizarDados();
+      toast({ title: "Categoria criada", description: `"${categoria.name}" foi adicionada.` });
+    } catch {
+      toast({ title: "Erro", description: "Não foi possível criar a categoria.", variant: "destructive" });
+    }
+  };
+
+  const editarCategoria = (categoria: Category) => {
+    try {
+      updateCategoria(categoria, emailUsuario);
+      atualizarDados();
+      toast({ title: "Categoria atualizada", description: `"${categoria.name}" foi atualizada.` });
+    } catch {
+      toast({ title: "Erro", description: "Não foi possível atualizar a categoria.", variant: "destructive" });
+    }
+  };
+
+  const removerCategoria = (categoriaId: string) => {
+    try {
+      deleteCategoria(categoriaId, emailUsuario);
+      atualizarDados();
+      toast({ title: "Categoria removida", description: "A categoria foi removida." });
+    } catch {
+      toast({ title: "Erro", description: "Não foi possível remover a categoria.", variant: "destructive" });
+    }
+  };
+
+  const adicionarMeta = (meta: Omit<Meta, "id">) => {
+    try {
+      addMeta(meta, emailUsuario);
+      atualizarDados();
+      toast({ title: "Meta criada", description: `"${meta.nome}" foi adicionada.` });
+    } catch {
+      toast({ title: "Erro", description: "Não foi possível criar a meta.", variant: "destructive" });
+    }
+  };
+
+  const editarMeta = (meta: Meta) => {
+    try {
+      updateMeta(meta, emailUsuario);
+      atualizarDados();
+      toast({ title: "Meta atualizada", description: `"${meta.nome}" foi atualizada.` });
+    } catch {
+      toast({ title: "Erro", description: "Não foi possível atualizar a meta.", variant: "destructive" });
+    }
+  };
+
+  const removerMeta = (metaId: string) => {
+    try {
+      deleteMeta(metaId, emailUsuario);
+      atualizarDados();
+      toast({ title: "Meta removida", description: "A meta foi removida." });
+    } catch {
+      toast({ title: "Erro", description: "Não foi possível remover a meta.", variant: "destructive" });
+    }
+  };
+
   return (
     <FinancasContext.Provider
       value={{
         contas,
         transacoes,
         receitasMensais,
-        categorias: defaultCategories,
+        categorias,
         totalReceitaMensal,
         resumo,
         addAccount: adicionarConta,
@@ -303,6 +415,13 @@ export const FinancasProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         addMonthlyIncome: adicionarReceitaMensal,
         updateMonthlyIncome: atualizarReceitaMensal,
         deleteMonthlyIncome: removerReceitaMensal,
+        addCategoria: adicionarCategoria,
+        updateCategoria: editarCategoria,
+        deleteCategoria: removerCategoria,
+        metas,
+        addMeta: adicionarMeta,
+        updateMeta: editarMeta,
+        deleteMeta: removerMeta,
         refreshData: atualizarDados,
       }}
     >

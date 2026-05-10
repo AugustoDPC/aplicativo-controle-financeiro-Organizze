@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
+import { GerenciadorCategorias } from "@/components/configuracoes/GerenciadorCategorias";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -72,6 +73,10 @@ export default function Perfil() {
         <div>
           <h1 className="text-2xl font-bold text-gray-900">Perfil</h1>
           <p className="text-gray-600">Gerencie suas informações pessoais</p>
+        </div>
+
+        <div className="max-w-2xl">
+          <GerenciadorCategorias />
         </div>
 
         <Card className="max-w-2xl">
@@ -149,5 +154,6 @@ export default function Perfil() {
         </Card>
       </div>
     </DashboardLayout>
+
   );
 }
