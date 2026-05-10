@@ -1,5 +1,15 @@
 # Controle Financeiro Pessoal
 
+
+## 📝 Descrição do projeto
+
+O **Controle Financeiro Pessoal** é um sistema web para ajudar no planejamento e no acompanhamento das finanças pessoais.
+
+### Resumo
+- **O que é:** uma aplicação para registrar contas, receitas e despesas, com visão clara do saldo e relatórios mensais.
+- **Objetivo:** facilitar a organização financeira e apoiar decisões de consumo com base em dados reais do mês.
+- **Assunto principal:** educação financeira prática, controle de gastos e construção de hábitos financeiros saudáveis.
+
 ## O que é este projeto?
 
 O **Controle Financeiro Pessoal** é uma aplicação web para organização financeira do dia a dia. Ele ajuda o usuário a registrar movimentações, acompanhar o saldo e visualizar relatórios para entender melhor para onde o dinheiro está indo.
