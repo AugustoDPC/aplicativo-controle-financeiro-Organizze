@@ -9,6 +9,7 @@ import Relatorios from "./pages/Relatorios";
 import Perfil from "./pages/Perfil";
 import NaoEncontrado from "./pages/NaoEncontrado";
 import { FinanceProvider } from "./contexts/FinancasContext";
+import { DashboardLayout } from "./components/layout/DashboardLayout";
 
 const queryClient = new QueryClient();
 
@@ -23,8 +24,8 @@ const App = () => (
             <Route path="/" element={<Index />} />
             <Route path="/dashboard" element={<Navigate to="/" replace />} />
             <Route path="/transacoes" element={<Navigate to="/" replace />} />
-            <Route path="/relatorios" element={<Navigate to="/" replace />} />
-            <Route path="/perfil" element={<Navigate to="/" replace />} />
+            <Route path="/relatorios" element={<DashboardLayout><Relatorios /></DashboardLayout>} />
+            <Route path="/perfil" element={<Perfil />} />
             <Route path="*" element={<NaoEncontrado />} />
           </Routes>
         </BrowserRouter>
