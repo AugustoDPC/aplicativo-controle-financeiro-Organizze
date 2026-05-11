@@ -1,21 +1,10 @@
 import { useState, useRef, useEffect } from "react";
 import { Transaction } from "@/types/finance";
 import { formatCurrency } from "@/utils/formatters";
-import { getCategoryById } from "@/services/storageService";
+import { useFinancas } from "@/contexts/FinancasContext";
 import { useIsMobile } from "@/hooks/use-mobile";
-import {
-  GraduationCap,
-  Heart,
-  Car,
-  Music,
-  Utensils,
-  DogIcon,
-  Tag,
-  TrendingUp,
-  CreditCard,
-  Edit3,
-  Trash2
-} from "lucide-react";
+import * as Icons from "lucide-react";
+import { CreditCard, Edit3, Trash2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTrigger } from "@/components/ui/dialog";
@@ -41,32 +30,17 @@ export const ItemTransacaoDeslizavel = ({
   setEditingTransaction
 }: ItemTransacaoDeslizavelProps) => {
   const isMobile = useIsMobile();
+  const { categorias } = useFinancas();
   const [swipeOffset, setSwipeOffset] = useState(0);
   const [isDragging, setIsDragging] = useState(false);
   const [showActionButtons, setShowActionButtons] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
   const startX = useRef(0);
   const currentX = useRef(0);
-  
-  const getCategoryIcon = (categoryId: string) => {
-    switch (categoryId) {
-      case "education":
-        return <GraduationCap className="w-5 h-5" />;
-      case "food":
-        return <Utensils className="w-5 h-5" />;
-      case "health":
-        return <Heart className="w-5 h-5" />;
-      case "transport":
-        return <Car className="w-5 h-5" />;
-      case "leisure":
-        return <Music className="w-5 h-5" />;
-      case "investment":
-        return <TrendingUp className="w-5 h-5" />;
-      case "pets":
-        return <DogIcon className="w-5 h-5" />;
-      default:
-        return <Tag className="w-5 h-5" />;
-    }
+
+  const getCategoryIcon = (iconName?: string) => {
+    const Icone = (Icons as Record<string, React.ElementType>)[iconName ?? "Tag"] ?? Icons.Tag;
+    return <Icone className="w-5 h-5" />;
   };
   
   const formatDate = (dateStr: string) => {
@@ -138,7 +112,7 @@ export const ItemTransacaoDeslizavel = ({
     }
   }, [showActionButtons, isMobile]);
 
-  const category = getCategoryById(transaction.categoryId);
+  const category = categorias.find(c => c.id === transaction.categoryId);
 
   if (isMobile) {
     return (
@@ -184,7 +158,7 @@ export const ItemTransacaoDeslizavel = ({
                 color: 'white'
               }}
             >
-              {getCategoryIcon(transaction.categoryId)}
+              {getCategoryIcon(category?.icon)}
             </div>
             
             <div className="flex-1 min-w-0">
@@ -247,7 +221,7 @@ export const ItemTransacaoDeslizavel = ({
             color: 'white'
           }}
         >
-          {getCategoryIcon(transaction.categoryId)}
+          {getCategoryIcon(category?.icon)}
         </div>
         
         <div className="flex-1 min-w-0">
