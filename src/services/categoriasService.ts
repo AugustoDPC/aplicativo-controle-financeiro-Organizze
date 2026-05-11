@@ -27,8 +27,12 @@ export const coresDiisponiveis = [
 ];
 
 export const getCategorias = (userId: string, r: IRepositorio = repo): Categoria[] => {
-  const custom = r.carregar(userId).categorias ?? [];
-  return [...defaultCategories, ...custom];
+  const data = r.carregar(userId);
+  if (!data.categorias || data.categorias.length === 0) {
+    data.categorias = defaultCategories.map((c) => ({ ...c }));
+    r.salvar(data, userId);
+  }
+  return data.categorias;
 };
 
 export const getCategoryById = (categoryId: string, userId?: string, r: IRepositorio = repo): Categoria | undefined => {
