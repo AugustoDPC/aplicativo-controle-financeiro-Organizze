@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect } from "react";
 import { Transaction } from "@/types/finance";
 import { formatCurrency } from "@/utils/formatters";
-import { getCategoryById } from "@/services/storageService";
+import { useFinancas } from "@/contexts/FinancasContext";
 import { useIsMobile } from "@/hooks/use-mobile";
 import * as Icons from "lucide-react";
 import { CreditCard, Edit3, Trash2 } from "lucide-react";
@@ -30,13 +30,14 @@ export const ItemTransacaoDeslizavel = ({
   setEditingTransaction
 }: ItemTransacaoDeslizavelProps) => {
   const isMobile = useIsMobile();
+  const { categorias } = useFinancas();
   const [swipeOffset, setSwipeOffset] = useState(0);
   const [isDragging, setIsDragging] = useState(false);
   const [showActionButtons, setShowActionButtons] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
   const startX = useRef(0);
   const currentX = useRef(0);
-  
+
   const getCategoryIcon = (iconName?: string) => {
     const Icone = (Icons as Record<string, React.ElementType>)[iconName ?? "Tag"] ?? Icons.Tag;
     return <Icone className="w-5 h-5" />;
@@ -111,7 +112,7 @@ export const ItemTransacaoDeslizavel = ({
     }
   }, [showActionButtons, isMobile]);
 
-  const category = getCategoryById(transaction.categoryId);
+  const category = categorias.find(c => c.id === transaction.categoryId);
 
   if (isMobile) {
     return (

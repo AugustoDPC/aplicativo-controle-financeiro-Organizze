@@ -43,7 +43,7 @@ const formPadrao: FormState = {
 };
 
 export function GerenciadorCategorias() {
-  const { categorias, addCategoria, updateCategoria, deleteCategoria } = useFinancas();
+  const { categorias, transacoes, addCategoria, updateCategoria, deleteCategoria } = useFinancas();
 
   const [dialogAberto, setDialogAberto] = useState(false);
   const [editando, setEditando] = useState<Category | null>(null);
@@ -195,8 +195,12 @@ export function GerenciadorCategorias() {
           <AlertDialogHeader>
             <AlertDialogTitle>Excluir categoria?</AlertDialogTitle>
             <AlertDialogDescription>
-              A categoria <strong>{confirmarExclusao?.name}</strong> será removida. Transações existentes
-              que usam essa categoria não serão afetadas.
+              A categoria <strong>{confirmarExclusao?.name}</strong> será removida permanentemente.
+              {confirmarExclusao && transacoes.some(t => t.categoryId === confirmarExclusao.id) && (
+                <span className="block mt-1 text-orange-600 dark:text-orange-400">
+                  Atenção: existem transações vinculadas a essa categoria.
+                </span>
+              )}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
