@@ -25,17 +25,17 @@ import { FormularioEditarTransacao } from "../formularios/FormularioEditarTransa
 
 interface ItemTransacaoDeslizavelProps {
   transaction: Transaction;
-  accountName: string;
+  nomeConta: string;
   onEdit: (transaction: Transaction) => void;
   onDelete: (transactionId: string) => void;
   editingTransaction: Transaction | null;
   setEditingTransaction: (transaction: Transaction | null) => void;
 }
 
-export const ItemTransacaoDeslizavel = ({ 
-  transaction, 
-  accountName, 
-  onEdit, 
+export const ItemTransacaoDeslizavel = ({
+  transaction,
+  nomeConta,
+  onEdit,
   onDelete,
   editingTransaction,
   setEditingTransaction
@@ -199,7 +199,7 @@ export const ItemTransacaoDeslizavel = ({
               </div>
               <div className="flex items-center gap-2 text-sm text-gray-500 dark:text-gray-400">
                 <span className="w-2 h-2 bg-gray-400 rounded-full flex-shrink-0"></span>
-                <span className="truncate">{accountName}</span>
+                <span className="truncate">{nomeConta}</span>
               </div>
             </div>
           </div>
@@ -262,7 +262,7 @@ export const ItemTransacaoDeslizavel = ({
           </div>
           <div className="flex items-center gap-2 text-sm text-gray-500">
             <span className="w-2 h-2 bg-gray-400 rounded-full flex-shrink-0"></span>
-            <span className="truncate">{accountName}</span>
+            <span className="truncate">{nomeConta}</span>
           </div>
         </div>
       </div>
