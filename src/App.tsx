@@ -5,11 +5,9 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import Index from "./pages/Index";
-import Relatorios from "./pages/Relatorios";
 import Perfil from "./pages/Perfil";
 import NaoEncontrado from "./pages/NaoEncontrado";
 import { FinanceProvider } from "./contexts/FinancasContext";
-import { DashboardLayout } from "./components/layout/DashboardLayout";
 
 const queryClient = new QueryClient();
 
@@ -24,7 +22,7 @@ const App = () => (
             <Route path="/" element={<Index />} />
             <Route path="/dashboard" element={<Navigate to="/" replace />} />
             <Route path="/transacoes" element={<Navigate to="/" replace />} />
-            <Route path="/relatorios" element={<DashboardLayout><Relatorios /></DashboardLayout>} />
+            <Route path="/relatorios" element={<Navigate to="/" replace />} />
             <Route path="/perfil" element={<Perfil />} />
             <Route path="*" element={<NaoEncontrado />} />
           </Routes>

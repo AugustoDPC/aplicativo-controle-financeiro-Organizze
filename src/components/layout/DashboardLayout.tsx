@@ -1,7 +1,7 @@
 
 import React, { useState, useEffect } from "react";
 import { NavLink } from "react-router-dom";
-import { Home, BarChart3, User, Sun, Moon } from "lucide-react";
+import { Home, User, Sun, Moon } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { useTheme } from "@/hooks/use-theme";
@@ -12,7 +12,6 @@ interface DashboardLayoutProps {
 
 const navItems = [
   { to: "/", label: "Início", icon: Home, end: true },
-  { to: "/relatorios", label: "Relatórios", icon: BarChart3, end: false },
   { to: "/perfil", label: "Perfil", icon: User, end: false },
 ];
 
