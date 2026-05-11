@@ -15,7 +15,8 @@ import {
   DogIcon,
   Tag,
   TrendingUp,
-  CreditCard
+  CreditCard,
+  Receipt,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 

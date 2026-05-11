@@ -5,6 +5,7 @@ import { Home, User, Sun, Moon } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { useTheme } from "@/hooks/use-theme";
+import { useFinancas } from "@/contexts/FinancasContext";
 
 interface DashboardLayoutProps {
   children: React.ReactNode;
@@ -18,6 +19,8 @@ const navItems = [
 export const DashboardLayout: React.FC<DashboardLayoutProps> = ({ children }) => {
   const [userProfile, setUserProfile] = useState({ name: "user!", avatar: "" });
   const [tema, alternarTema] = useTheme();
+  const { metas } = useFinancas();
+  const metasCriticas = metas.filter((m) => m.status === "critico").length;
 
   useEffect(() => {
     const savedProfile = localStorage.getItem('userProfile');
@@ -117,7 +120,14 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({ children }) =>
               }`
             }
           >
-            <Icon className="w-5 h-5 mb-1" />
+            <span className="relative mb-1">
+              <Icon className="w-5 h-5" />
+              {label === "Início" && metasCriticas > 0 && (
+                <span className="absolute -top-1 -right-1 bg-red-500 text-white text-[9px] font-bold rounded-full w-3.5 h-3.5 flex items-center justify-center leading-none">
+                  {metasCriticas}
+                </span>
+              )}
+            </span>
             {label}
           </NavLink>
         ))}
