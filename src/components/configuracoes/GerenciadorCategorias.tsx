@@ -93,30 +93,25 @@ export function GerenciadorCategorias() {
                   <IconeCategoria nome={cat.icon} cor={cat.color} />
                 </div>
                 <span className="text-sm font-medium">{cat.name}</span>
-                {!cat.custom && (
-                  <span className="text-xs text-gray-400">padrão</span>
-                )}
               </div>
-              {cat.custom && (
-                <div className="flex gap-1">
-                  <Button
-                    size="icon"
-                    variant="ghost"
-                    className="h-7 w-7"
-                    onClick={() => abrirEdicao(cat)}
-                  >
-                    <Pencil className="w-3.5 h-3.5" />
-                  </Button>
-                  <Button
-                    size="icon"
-                    variant="ghost"
-                    className="h-7 w-7 text-red-500 hover:text-red-600"
-                    onClick={() => setConfirmarExclusao(cat)}
-                  >
-                    <Trash2 className="w-3.5 h-3.5" />
-                  </Button>
-                </div>
-              )}
+              <div className="flex gap-1">
+                <Button
+                  size="icon"
+                  variant="ghost"
+                  className="h-7 w-7"
+                  onClick={() => abrirEdicao(cat)}
+                >
+                  <Pencil className="w-3.5 h-3.5" />
+                </Button>
+                <Button
+                  size="icon"
+                  variant="ghost"
+                  className="h-7 w-7 text-red-500 hover:text-red-600"
+                  onClick={() => setConfirmarExclusao(cat)}
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                </Button>
+              </div>
             </li>
           ))}
         </ul>
