@@ -93,11 +93,6 @@ export const TransacoesRecentes = ({ onViewAll }: TransacoesRecentesProps) => {
               Adicione sua primeira transação para visualizar o histórico
             </p>
           </div>
-          {onViewAll && (
-            <Button variant="outline" onClick={onViewAll} className="mt-1">
-              Ver lançamentos
-            </Button>
-          )}
         </div>
       </div>
     );

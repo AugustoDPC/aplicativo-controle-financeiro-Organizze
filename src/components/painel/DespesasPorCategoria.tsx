@@ -54,6 +54,7 @@ export const DespesasPorCategoria = () => {
                 backgroundColor: "var(--tooltip-bg, #fff)",
                 border: "1px solid #e5e7eb",
                 borderRadius: "6px",
+                color: "inherit",
               }}
             />
             <Legend
