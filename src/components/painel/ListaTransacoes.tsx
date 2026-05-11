@@ -7,13 +7,15 @@ import { ItemTransacaoDeslizavel } from "./ItemTransacaoDeslizavel";
 interface ListaTransacoesProps {
   searchTerm?: string;
   selectedAccount?: string;
+  selectedCategory?: string;
   currentMonth?: string;
 }
 
-export const ListaTransacoes = ({ 
-  searchTerm = "", 
-  selectedAccount = "all", 
-  currentMonth 
+export const ListaTransacoes = ({
+  searchTerm = "",
+  selectedAccount = "all",
+  selectedCategory = "all",
+  currentMonth
 }: ListaTransacoesProps) => {
   const { transacoes, contas, deleteTransaction } = useFinancas();
   const [editingTransaction, setEditingTransaction] = useState<Transaction | null>(null);
@@ -40,8 +42,15 @@ export const ListaTransacoes = ({
   
   // Filtra por conta.
   if (selectedAccount !== "all") {
-    transacoesFiltradas = transacoesFiltradas.filter(t => 
+    transacoesFiltradas = transacoesFiltradas.filter(t =>
       t.accountId === selectedAccount
+    );
+  }
+
+  // Filtra por categoria.
+  if (selectedCategory !== "all") {
+    transacoesFiltradas = transacoesFiltradas.filter(t =>
+      t.categoryId === selectedCategory
     );
   }
   
