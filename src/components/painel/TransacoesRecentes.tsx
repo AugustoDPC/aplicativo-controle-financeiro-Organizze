@@ -15,7 +15,8 @@ import {
   DogIcon,
   Tag,
   TrendingUp,
-  CreditCard
+  CreditCard,
+  Receipt,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
@@ -81,27 +82,40 @@ export const TransacoesRecentes = ({ onViewAll }: TransacoesRecentesProps) => {
   if (transacoesOrdenadas.length === 0) {
     return (
       <div className="bg-white dark:bg-gray-800 rounded-lg shadow-md p-4">
-        <h2 className="font-semibold mb-4">Transações recentes</h2>
-        <div className="text-center text-gray-500 dark:text-gray-400 py-8">
-          <p>Nenhuma transação registrada ainda</p>
+        <h2 className="font-semibold mb-4 dark:text-gray-100">Transações recentes</h2>
+        <div className="flex flex-col items-center justify-center py-8 gap-3">
+          <div className="w-14 h-14 rounded-full bg-gray-100 dark:bg-gray-700 flex items-center justify-center">
+            <Receipt className="w-7 h-7 text-gray-400 dark:text-gray-500" />
+          </div>
+          <div className="text-center">
+            <p className="font-medium text-gray-700 dark:text-gray-300">Nenhuma transação registrada</p>
+            <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
+              Adicione sua primeira transação para visualizar o histórico
+            </p>
+          </div>
+          {onViewAll && (
+            <Button variant="outline" onClick={onViewAll} className="mt-1">
+              Ver lançamentos
+            </Button>
+          )}
         </div>
       </div>
     );
   }
 
   return (
-    <div className="bg-white rounded-lg shadow-md p-4">
-      <h2 className="font-semibold mb-4">Transações recentes</h2>
+    <div className="bg-white dark:bg-gray-800 rounded-lg shadow-md p-4">
+      <h2 className="font-semibold mb-4 dark:text-gray-100">Transações recentes</h2>
       <div className="space-y-4">
         {transacoesOrdenadas.map((transaction) => {
           const category = getCategoryById(transaction.categoryId);
-          
+
           return (
             <div key={transaction.id} className="flex items-center justify-between">
               <div className="flex items-center gap-3">
-                <div 
+                <div
                   className="w-10 h-10 rounded-full flex items-center justify-center"
-                  style={{ 
+                  style={{
                     backgroundColor: category ? `${category.color}20` : '#e2e8f0',
                     color: category ? category.color : '#94a3b8'
                   }}
@@ -109,7 +123,7 @@ export const TransacoesRecentes = ({ onViewAll }: TransacoesRecentesProps) => {
                   {transaction.isGrouped ? <CreditCard className="w-5 h-5" /> : getCategoryIcon(transaction.categoryId)}
                 </div>
                 <div>
-                  <p className="font-medium">{transaction.description}</p>
+                  <p className="font-medium dark:text-gray-100">{transaction.description}</p>
                   <p className="text-xs text-gray-500 dark:text-gray-400">{formatDate(transaction.date)}</p>
                 </div>
               </div>

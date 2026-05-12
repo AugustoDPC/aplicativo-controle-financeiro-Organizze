@@ -11,9 +11,11 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { FormularioAdicionarTransacao } from "@/components/formularios/FormularioAdicionarTransacao";
 import { FormularioAdicionarTransacaoParcelada } from "@/components/formularios/FormularioAdicionarTransacaoParcelada";
-import { PlusCircle, CreditCard, Plus, ChevronLeft, ChevronRight, List, BarChart3, Target } from "lucide-react";
+import { PlusCircle, CreditCard, Plus, ChevronLeft, ChevronRight, List, BarChart3, Target, Download } from "lucide-react";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { useFinancas } from "@/contexts/FinancasContext";
+import { ResumoParcelamentos } from "@/components/painel/ResumoParcelamentos";
+import { exportarTransacoesCSV } from "@/utils/exportCsv";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -33,7 +35,7 @@ const Index = () => {
   const [selectedCategory, setSelectedCategory] = useState("all");
   const [currentDate, setCurrentDate] = useState(new Date());
   const isMobile = useIsMobile();
-  const { metas } = useFinancas();
+  const { metas, transacoes, contas, categorias } = useFinancas();
   const metasCriticas = metas.filter((m) => m.status === "critico").length;
 
   const currentMonth = currentDate.toISOString().substring(0, 7);
@@ -108,8 +110,9 @@ const Index = () => {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div className="md:col-span-1">
+            <div className="md:col-span-1 space-y-4">
               <ListaContas />
+              <ResumoParcelamentos />
             </div>
             <div className="md:col-span-2">
               <div className="grid grid-cols-1 gap-4">
@@ -123,30 +126,28 @@ const Index = () => {
         <TabsContent value="transacoes">
           <div className="flex justify-between items-center mb-6">
             <div>
-              <div className="flex items-center gap-4 mb-2">
-                <h1 className="text-2xl font-bold">Lançamentos</h1>
-                <div className="bg-red-500 text-white rounded-full w-6 h-6 flex items-center justify-center text-xs">
-                  +
-                </div>
-              </div>
+              <h1 className="text-2xl font-bold mb-2">Lançamentos</h1>
               <div className="flex items-center gap-4">
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  onClick={() => navigateMonth('prev')}
-                >
+                <Button variant="ghost" size="icon" onClick={() => navigateMonth('prev')}>
                   <ChevronLeft className="w-4 h-4" />
                 </Button>
                 <span className="font-medium capitalize min-w-32 text-center">{monthYear}</span>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  onClick={() => navigateMonth('next')}
-                >
+                <Button variant="ghost" size="icon" onClick={() => navigateMonth('next')}>
                   <ChevronRight className="w-4 h-4" />
                 </Button>
               </div>
             </div>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => {
+                const filtradas = transacoes.filter((t) => t.date.startsWith(currentMonth));
+                exportarTransacoesCSV(filtradas, contas, categorias, `lancamentos-${currentMonth}.csv`);
+              }}
+            >
+              <Download className="w-4 h-4 mr-2" />
+              Exportar CSV
+            </Button>
           </div>
 
           <FiltroTransacoes

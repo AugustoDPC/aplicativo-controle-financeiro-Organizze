@@ -8,33 +8,16 @@ import {
   CategoryType,
   Meta,
 } from "../types/finance";
-import {
-  getCategorias,
-  addCategoria,
-  updateCategoria,
-  deleteCategoria,
-  defaultCategories,
-} from "../services/categoriasService";
-import { getAccounts, addAccount, updateAccount, deleteAccount } from "../services/contasService";
-import {
-  getTransactions,
-  addTransaction,
-  addInstallmentTransaction,
-  updateTransaction,
-  deleteTransaction,
-} from "../services/transacoesService";
-import {
-  getMonthlyIncome,
-  getTotalMonthlyIncome,
-  getTotalMonthlyRecurringExpense,
-  addMonthlyIncome,
-  updateMonthlyIncome,
-  deleteMonthlyIncome,
-} from "../services/receitasService";
-import { getFinancialSummary } from "../services/resumoService";
-import { getMetas, addMeta, updateMeta, deleteMeta } from "../services/metasService";
+import { defaultCategories } from "../services/categoriasService";
+import { getContas, addConta, updateConta, deleteConta } from "../services/supabase/contasSupabase";
+import { getCategorias, addCategoria as addCategoriaSupabase, updateCategoria as updateCategoriaSupabase, deleteCategoria as deleteCategoriaSupabase } from "../services/supabase/categoriasSupabase";
+import { getTransacoes, addTransacao, addTransacaoParcelada, updateTransacao, deleteTransacao } from "../services/supabase/transacoesSupabase";
+import { getReceitas, addReceita, updateReceita, deleteReceita } from "../services/supabase/receitasSupabase";
+import { getMetas as getMetasSupabase, addMeta as addMetaSupabase, updateMeta as updateMetaSupabase, deleteMeta as deleteMetaSupabase } from "../services/supabase/metasSupabase";
 import { obterMesAno } from "@/utils/datas";
 import { useToast } from "@/hooks/use-toast";
+import { criarNotificador } from "@/utils/notificacoes";
+import { useAuth } from "./AuthContext";
 
 export interface MetaComProgresso extends Meta {
   valorAtual: number;
@@ -50,6 +33,7 @@ interface FinancasContextType {
   totalReceitaMensal: number;
   totalDespesaRecorrente: number;
   metas: MetaComProgresso[];
+  isLoading: boolean;
   resumo: {
     totalReceitas: number;
     totalDespesas: number;
@@ -60,11 +44,17 @@ interface FinancasContextType {
       color: string;
       amount: number;
     }[];
+    expensesByCategory: {
+      categoryId: CategoryType;
+      categoryName: string;
+      color: string;
+      amount: number;
+    }[];
   };
-  addAccount: (account: Omit<Account, "id">) => void;
-  updateAccount: (account: Account) => void;
-  deleteAccount: (accountId: string) => void;
-  addTransaction: (transaction: Omit<Transaction, "id">) => void;
+  addAccount: (account: Omit<Account, "id">) => Promise<void>;
+  updateAccount: (account: Account) => Promise<void>;
+  deleteAccount: (accountId: string) => Promise<void>;
+  addTransaction: (transaction: Omit<Transaction, "id">) => Promise<void>;
   addInstallmentTransaction: (data: {
     description: string;
     totalAmount: number;
@@ -72,24 +62,25 @@ interface FinancasContextType {
     startDate: string;
     categoryId: CategoryType;
     accountId: string;
-  }) => void;
-  updateTransaction: (transaction: Transaction) => void;
-  deleteTransaction: (transactionId: string) => void;
-  addMonthlyIncome: (income: Omit<MonthlyIncome, "id">) => void;
-  updateMonthlyIncome: (income: MonthlyIncome) => void;
-  deleteMonthlyIncome: (incomeId: string) => void;
-  addCategoria: (categoria: Omit<Category, "id" | "custom">) => void;
-  updateCategoria: (categoria: Category) => void;
-  deleteCategoria: (categoriaId: string) => void;
-  addMeta: (meta: Omit<Meta, "id">) => void;
-  updateMeta: (meta: Meta) => void;
-  deleteMeta: (metaId: string) => void;
-  refreshData: () => void;
+  }) => Promise<void>;
+  updateTransaction: (transaction: Transaction) => Promise<void>;
+  deleteTransaction: (transactionId: string) => Promise<void>;
+  addMonthlyIncome: (income: Omit<MonthlyIncome, "id">) => Promise<void>;
+  updateMonthlyIncome: (income: MonthlyIncome) => Promise<void>;
+  deleteMonthlyIncome: (incomeId: string) => Promise<void>;
+  addCategoria: (categoria: Omit<Category, "id" | "custom">) => Promise<void>;
+  updateCategoria: (categoria: Category) => Promise<void>;
+  deleteCategoria: (categoriaId: string) => Promise<void>;
+  addMeta: (meta: Omit<Meta, "id">) => Promise<void>;
+  updateMeta: (meta: Meta) => Promise<void>;
+  deleteMeta: (metaId: string) => Promise<void>;
+  refreshData: () => Promise<void>;
 }
 
 const FinancasContext = createContext<FinancasContextType | undefined>(undefined);
 
 export const FinancasProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const { user } = useAuth();
   const [contas, setContas] = useState<Account[]>([]);
   const [transacoes, setTransacoes] = useState<Transaction[]>([]);
   const [receitasMensais, setReceitasMensais] = useState<MonthlyIncome[]>([]);
@@ -97,10 +88,17 @@ export const FinancasProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   const [totalDespesaRecorrente, setTotalDespesaRecorrente] = useState<number>(0);
   const [categorias, setCategorias] = useState<Category[]>(defaultCategories);
   const [metas, setMetas] = useState<MetaComProgresso[]>([]);
+  const [isLoading, setIsLoading] = useState(false);
   const [resumo, setResumo] = useState({
-    totalIncome: 0,
-    totalExpenses: 0,
-    availableBalance: 0,
+    totalReceitas: 0,
+    totalDespesas: 0,
+    saldoDisponivel: 0,
+    despesasPorCategoria: [] as {
+      categoryId: CategoryType;
+      categoryName: string;
+      color: string;
+      amount: number;
+    }[],
     expensesByCategory: [] as {
       categoryId: CategoryType;
       categoryName: string;
@@ -108,17 +106,18 @@ export const FinancasProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       amount: number;
     }[],
   });
-  
+
   const { toast } = useToast();
-  const emailUsuario = "default_user"; // Usa um e-mail padrão.
+  const notif = criarNotificador(toast);
 
   const calcularProgresso = (
     metasRaw: Meta[],
-    transacoesAtuais: Transaction[],
-    resumoAtual: ReturnType<typeof getFinancialSummary>,
+    txAtuais: Transaction[],
+    totalIncome: number,
+    totalExpenses: number,
   ): MetaComProgresso[] => {
     const mesAtual = obterMesAno();
-    const txMes = transacoesAtuais.filter((t) => t.date.startsWith(mesAtual));
+    const txMes = txAtuais.filter((t) => t.date.startsWith(mesAtual));
 
     return metasRaw.map((meta) => {
       let valorAtual = 0;
@@ -128,7 +127,7 @@ export const FinancasProvider: React.FC<{ children: React.ReactNode }> = ({ chil
           .filter((t) => t.type === "expense" && t.categoryId === meta.categoryId)
           .reduce((s, t) => s + t.amount, 0);
       } else {
-        valorAtual = Math.max(0, resumoAtual.totalIncome - resumoAtual.totalExpenses);
+        valorAtual = Math.max(0, totalIncome - totalExpenses);
       }
 
       const percentual = meta.valorAlvo > 0
@@ -144,94 +143,146 @@ export const FinancasProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     });
   };
 
-  const atualizarDados = () => {
-    const txAtuais = getTransactions(emailUsuario);
-    const resumoAtual = getFinancialSummary(emailUsuario);
-    const metasRaw = getMetas(emailUsuario);
+  const calcularResumo = (
+    txAtuais: Transaction[],
+    receitasAtuais: MonthlyIncome[],
+    contasAtuais: Account[],
+  ) => {
+    const mesAtual = obterMesAno();
+    const txMes = txAtuais.filter((t) => t.date.startsWith(mesAtual));
 
-    setContas(getAccounts(emailUsuario));
-    setTransacoes(txAtuais);
-    setReceitasMensais(getMonthlyIncome(emailUsuario));
-    setTotalReceitaMensal(getTotalMonthlyIncome(emailUsuario));
-    setTotalDespesaRecorrente(getTotalMonthlyRecurringExpense(emailUsuario));
-    setResumo(resumoAtual);
-    setCategorias(getCategorias(emailUsuario));
-    setMetas(calcularProgresso(metasRaw, txAtuais, resumoAtual));
+    const txIncome = txMes
+      .filter((t) => t.type === "income")
+      .reduce((s, t) => s + t.amount, 0);
+
+    const txExpenses = txMes
+      .filter((t) => t.type === "expense")
+      .reduce((s, t) => s + t.amount, 0);
+
+    const recIncome = receitasAtuais
+      .filter((r) => r.tipo === "income")
+      .reduce((s, r) => s + r.amount, 0);
+
+    const recExpenses = receitasAtuais
+      .filter((r) => r.tipo === "expense")
+      .reduce((s, r) => s + r.amount, 0);
+
+    const totalReceitas = recIncome + txIncome;
+    const totalDespesas = recExpenses + txExpenses;
+    const saldoDisponivel = contasAtuais.reduce((s, a) => s + a.balance, 0);
+
+    const despesasPorCategoria = defaultCategories
+      .map((cat) => ({
+        categoryId: cat.id as CategoryType,
+        categoryName: cat.name,
+        color: cat.color,
+        amount: txMes
+          .filter((t) => t.type === "expense" && t.categoryId === cat.id)
+          .reduce((s, t) => s + t.amount, 0),
+      }))
+      .filter((c) => c.amount > 0)
+      .sort((a, b) => b.amount - a.amount);
+
+    return { totalReceitas, totalDespesas, saldoDisponivel, despesasPorCategoria, expensesByCategory: despesasPorCategoria };
+  };
+
+  const atualizarDados = async () => {
+    if (!user?.id) return;
+
+    setIsLoading(true);
+    try {
+      const [txAtuais, receitasAtuais, contasAtuais, categoriasAtuais, metasRaw] = await Promise.all([
+        getTransacoes(user.id),
+        getReceitas(user.id),
+        getContas(user.id),
+        getCategorias(user.id),
+        getMetasSupabase(user.id),
+      ]);
+
+      const recIncome = receitasAtuais
+        .filter((r) => r.tipo === "income")
+        .reduce((s, r) => s + r.amount, 0);
+
+      const recExpenses = receitasAtuais
+        .filter((r) => r.tipo === "expense")
+        .reduce((s, r) => s + r.amount, 0);
+
+      const resumoAtual = calcularResumo(txAtuais, receitasAtuais, contasAtuais);
+
+      setContas(contasAtuais);
+      setTransacoes(txAtuais);
+      setReceitasMensais(receitasAtuais);
+      setTotalReceitaMensal(recIncome);
+      setTotalDespesaRecorrente(recExpenses);
+      setCategorias(categoriasAtuais);
+      setResumo(resumoAtual);
+      setMetas(calcularProgresso(metasRaw, txAtuais, resumoAtual.totalReceitas, resumoAtual.totalDespesas));
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   useEffect(() => {
-    atualizarDados();
-  }, []);
-
-  const adicionarConta = (account: Omit<Account, "id">) => {
-    try {
-      addAccount(account, emailUsuario);
+    if (user?.id) {
       atualizarDados();
-      toast({
-        title: "Conta adicionada",
-        description: "A conta foi adicionada com sucesso.",
-      });
+    } else {
+      // Clear data when user logs out
+      setContas([]);
+      setTransacoes([]);
+      setReceitasMensais([]);
+      setTotalReceitaMensal(0);
+      setTotalDespesaRecorrente(0);
+      setCategorias(defaultCategories);
+      setMetas([]);
+      setResumo({ totalReceitas: 0, totalDespesas: 0, saldoDisponivel: 0, despesasPorCategoria: [], expensesByCategory: [] });
+    }
+  }, [user?.id]);
+
+  const adicionarConta = async (account: Omit<Account, "id">) => {
+    if (!user?.id) return;
+    try {
+      await addConta(account, user.id);
+      await atualizarDados();
+      notif.contaAdicionada();
     } catch (error) {
-      toast({
-        title: "Erro",
-        description: "Não foi possível adicionar a conta.",
-        variant: "destructive",
-      });
+      notif.erroConta();
     }
   };
 
-  const atualizarConta = (account: Account) => {
+  const atualizarConta = async (account: Account) => {
+    if (!user?.id) return;
     try {
-      updateAccount(account, emailUsuario);
-      atualizarDados();
-      toast({
-        title: "Conta atualizada",
-        description: "A conta foi atualizada com sucesso.",
-      });
+      await updateConta(account, user.id);
+      await atualizarDados();
+      notif.contaAtualizada();
     } catch (error) {
-      toast({
-        title: "Erro",
-        description: "Não foi possível atualizar a conta.",
-        variant: "destructive",
-      });
+      notif.erroConta();
     }
   };
 
-  const removerConta = (accountId: string) => {
+  const removerConta = async (accountId: string) => {
+    if (!user?.id) return;
     try {
-      deleteAccount(accountId, emailUsuario);
-      atualizarDados();
-      toast({
-        title: "Conta removida",
-        description: "A conta foi removida com sucesso.",
-      });
+      await deleteConta(accountId, user.id);
+      await atualizarDados();
+      notif.contaRemovida();
     } catch (error) {
-      toast({
-        title: "Erro",
-        description: "Não foi possível remover a conta.",
-        variant: "destructive",
-      });
+      notif.erroConta();
     }
   };
 
-  const adicionarTransacao = (transaction: Omit<Transaction, "id">) => {
+  const adicionarTransacao = async (transaction: Omit<Transaction, "id">) => {
+    if (!user?.id) return;
     try {
-      addTransaction(transaction, emailUsuario);
-      atualizarDados();
-      toast({
-        title: "Transação adicionada",
-        description: "A transação foi adicionada com sucesso.",
-      });
+      await addTransacao(transaction, user.id);
+      await atualizarDados();
+      notif.transacaoAdicionada();
     } catch (error) {
-      toast({
-        title: "Erro",
-        description: "Não foi possível adicionar a transação.",
-        variant: "destructive",
-      });
+      notif.erroTransacao();
     }
   };
 
-  const adicionarTransacaoParcelada = (data: {
+  const adicionarTransacaoParcelada = async (data: {
     description: string;
     totalAmount: number;
     installments: number;
@@ -239,164 +290,137 @@ export const FinancasProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     categoryId: CategoryType;
     accountId: string;
   }) => {
+    if (!user?.id) return;
     try {
-      addInstallmentTransaction(data, emailUsuario);
-      atualizarDados();
-      toast({
-        title: "Despesa parcelada adicionada",
-        description: `${data.installments} parcelas de ${formatCurrency(data.totalAmount / data.installments)} foram criadas.`,
-      });
+      await addTransacaoParcelada(data, user.id);
+      await atualizarDados();
+      notif.sucesso(
+        "Despesa parcelada adicionada",
+        `${data.installments} parcelas de ${formatCurrency(data.totalAmount / data.installments)} foram criadas.`,
+      );
     } catch (error) {
-      toast({
-        title: "Erro",
-        description: "Não foi possível adicionar a despesa parcelada.",
-        variant: "destructive",
-      });
+      notif.erroTransacao();
     }
   };
 
-  const atualizarTransacao = (transaction: Transaction) => {
+  const atualizarTransacao = async (transaction: Transaction) => {
+    if (!user?.id) return;
     try {
-      updateTransaction(transaction, emailUsuario);
-      atualizarDados();
-      toast({
-        title: "Transação atualizada",
-        description: "A transação foi atualizada com sucesso.",
-      });
+      await updateTransacao(transaction, user.id);
+      await atualizarDados();
+      notif.transacaoAtualizada();
     } catch (error) {
-      toast({
-        title: "Erro",
-        description: "Não foi possível atualizar a transação.",
-        variant: "destructive",
-      });
+      notif.erroTransacao();
     }
   };
 
-  const removerTransacao = (transactionId: string) => {
+  const removerTransacao = async (transactionId: string) => {
+    if (!user?.id) return;
     try {
-      deleteTransaction(transactionId, emailUsuario);
-      atualizarDados();
-      toast({
-        title: "Transação removida",
-        description: "A transação foi removida com sucesso.",
-      });
+      await deleteTransacao(transactionId, user.id);
+      await atualizarDados();
+      notif.transacaoRemovida();
     } catch (error) {
-      toast({
-        title: "Erro",
-        description: "Não foi possível remover a transação.",
-        variant: "destructive",
-      });
+      notif.erroTransacao();
     }
   };
 
-  const adicionarReceitaMensal = (income: Omit<MonthlyIncome, "id">) => {
+  const adicionarReceitaMensal = async (income: Omit<MonthlyIncome, "id">) => {
+    if (!user?.id) return;
     try {
-      addMonthlyIncome(income, emailUsuario);
-      atualizarDados();
-      toast({
-        title: "Receita adicionada",
-        description: "A receita foi adicionada com sucesso.",
-      });
+      await addReceita(income, user.id);
+      await atualizarDados();
+      notif.receitaAdicionada();
     } catch (error) {
-      toast({
-        title: "Erro",
-        description: "Não foi possível adicionar a receita.",
-        variant: "destructive",
-      });
+      notif.erroReceita();
     }
   };
 
-  const atualizarReceitaMensal = (income: MonthlyIncome) => {
+  const atualizarReceitaMensal = async (income: MonthlyIncome) => {
+    if (!user?.id) return;
     try {
-      updateMonthlyIncome(income, emailUsuario);
-      atualizarDados();
-      toast({
-        title: "Receita atualizada",
-        description: "A receita foi atualizada com sucesso.",
-      });
+      await updateReceita(income, user.id);
+      await atualizarDados();
+      notif.receitaAtualizada();
     } catch (error) {
-      toast({
-        title: "Erro",
-        description: "Não foi possível atualizar a receita.",
-        variant: "destructive",
-      });
+      notif.erroReceita();
     }
   };
 
-  const removerReceitaMensal = (incomeId: string) => {
+  const removerReceitaMensal = async (incomeId: string) => {
+    if (!user?.id) return;
     try {
-      deleteMonthlyIncome(incomeId, emailUsuario);
-      atualizarDados();
-      toast({
-        title: "Receita removida",
-        description: "A receita foi removida com sucesso.",
-      });
+      await deleteReceita(incomeId, user.id);
+      await atualizarDados();
+      notif.receitaRemovida();
     } catch (error) {
-      toast({
-        title: "Erro",
-        description: "Não foi possível remover a receita.",
-        variant: "destructive",
-      });
+      notif.erroReceita();
     }
   };
 
-  const adicionarCategoria = (categoria: Omit<Category, "id" | "custom">) => {
+  const adicionarCategoria = async (categoria: Omit<Category, "id" | "custom">) => {
+    if (!user?.id) return;
     try {
-      addCategoria(categoria, emailUsuario);
-      atualizarDados();
-      toast({ title: "Categoria criada", description: `"${categoria.name}" foi adicionada.` });
+      await addCategoriaSupabase(categoria, user.id);
+      await atualizarDados();
+      notif.categoriaAdicionada(categoria.name);
     } catch {
-      toast({ title: "Erro", description: "Não foi possível criar a categoria.", variant: "destructive" });
+      notif.erroCategoria();
     }
   };
 
-  const editarCategoria = (categoria: Category) => {
+  const editarCategoria = async (categoria: Category) => {
+    if (!user?.id) return;
     try {
-      updateCategoria(categoria, emailUsuario);
-      atualizarDados();
-      toast({ title: "Categoria atualizada", description: `"${categoria.name}" foi atualizada.` });
+      await updateCategoriaSupabase(categoria, user.id);
+      await atualizarDados();
+      notif.categoriaAtualizada(categoria.name);
     } catch {
-      toast({ title: "Erro", description: "Não foi possível atualizar a categoria.", variant: "destructive" });
+      notif.erroCategoria();
     }
   };
 
-  const removerCategoria = (categoriaId: string) => {
+  const removerCategoria = async (categoriaId: string) => {
+    if (!user?.id) return;
     try {
-      deleteCategoria(categoriaId, emailUsuario);
-      atualizarDados();
-      toast({ title: "Categoria removida", description: "A categoria foi removida." });
+      await deleteCategoriaSupabase(categoriaId, user.id);
+      await atualizarDados();
+      notif.categoriaRemovida();
     } catch {
-      toast({ title: "Erro", description: "Não foi possível remover a categoria.", variant: "destructive" });
+      notif.erroCategoria();
     }
   };
 
-  const adicionarMeta = (meta: Omit<Meta, "id">) => {
+  const adicionarMeta = async (meta: Omit<Meta, "id">) => {
+    if (!user?.id) return;
     try {
-      addMeta(meta, emailUsuario);
-      atualizarDados();
-      toast({ title: "Meta criada", description: `"${meta.nome}" foi adicionada.` });
+      await addMetaSupabase(meta, user.id);
+      await atualizarDados();
+      notif.metaCriada(meta.nome);
     } catch {
-      toast({ title: "Erro", description: "Não foi possível criar a meta.", variant: "destructive" });
+      notif.erroMeta();
     }
   };
 
-  const editarMeta = (meta: Meta) => {
+  const editarMeta = async (meta: Meta) => {
+    if (!user?.id) return;
     try {
-      updateMeta(meta, emailUsuario);
-      atualizarDados();
-      toast({ title: "Meta atualizada", description: `"${meta.nome}" foi atualizada.` });
+      await updateMetaSupabase(meta, user.id);
+      await atualizarDados();
+      notif.metaAtualizada(meta.nome);
     } catch {
-      toast({ title: "Erro", description: "Não foi possível atualizar a meta.", variant: "destructive" });
+      notif.erroMeta();
     }
   };
 
-  const removerMeta = (metaId: string) => {
+  const removerMeta = async (metaId: string) => {
+    if (!user?.id) return;
     try {
-      deleteMeta(metaId, emailUsuario);
-      atualizarDados();
-      toast({ title: "Meta removida", description: "A meta foi removida." });
+      await deleteMetaSupabase(metaId, user.id);
+      await atualizarDados();
+      notif.metaRemovida();
     } catch {
-      toast({ title: "Erro", description: "Não foi possível remover a meta.", variant: "destructive" });
+      notif.erroMeta();
     }
   };
 
@@ -410,6 +434,7 @@ export const FinancasProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         totalReceitaMensal,
         totalDespesaRecorrente,
         resumo,
+        isLoading,
         addAccount: adicionarConta,
         updateAccount: atualizarConta,
         deleteAccount: removerConta,

@@ -3,8 +3,9 @@ import { useState } from "react";
 import { useFinancas } from "@/contexts/FinancasContext";
 import { formatCurrency } from "@/utils/formatters";
 import { getCategoryById } from "@/services/storageService";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight, Printer } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { exportarRelatorioComoHTML } from "@/utils/exportPdf";
 import {
   PieChart,
   Pie,
@@ -73,12 +74,37 @@ const Relatorios = () => {
 
   const totalDespesas = despesasPorCategoria.reduce((sum, cat) => sum + cat.amount, 0);
   const totalReceitas = receitasPorCategoria.reduce((sum, cat) => sum + cat.amount, 0);
+  const saldoDisponivel = totalReceitas - totalDespesas;
+
+  const handleExportarPDF = () => {
+    exportarRelatorioComoHTML(
+      mesAtual,
+      totalReceitas,
+      totalDespesas,
+      saldoDisponivel,
+      despesasPorCategoria.map((c) => ({ categoryName: c.categoryName, amount: c.amount })),
+      transacoesDoMes.map((t) => ({
+        description: t.description,
+        date: t.date,
+        amount: t.amount,
+        type: t.type,
+      })),
+    );
+  };
 
   return (
     <div>
       <div className="flex justify-between items-center mb-6">
         <h1 className="text-2xl font-bold">Relatórios</h1>
         <div className="flex items-center gap-4">
+          <Button
+            variant="outline"
+            onClick={handleExportarPDF}
+            className="flex items-center gap-2"
+          >
+            <Printer className="w-4 h-4" />
+            Exportar PDF
+          </Button>
           <Button
             variant="ghost"
             size="icon"
