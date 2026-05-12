@@ -5,32 +5,69 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import Index from "./pages/Index";
-import Relatorios from "./pages/Relatorios";
 import Perfil from "./pages/Perfil";
 import NaoEncontrado from "./pages/NaoEncontrado";
+import Login from "./pages/Login";
 import { FinanceProvider } from "./contexts/FinancasContext";
-import { DashboardLayout } from "./components/layout/DashboardLayout";
+import { AuthProvider, useAuth } from "./contexts/AuthContext";
 
 const queryClient = new QueryClient();
 
+const RotaProtegida: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const { user, loading } = useAuth();
+
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-gray-900" />
+      </div>
+    );
+  }
+
+  if (!user) {
+    return <Navigate to="/login" replace />;
+  }
+
+  return <>{children}</>;
+};
+
+import React from "react";
+
 const App = () => (
   <QueryClientProvider client={queryClient}>
-    <FinanceProvider>
-      <TooltipProvider>
-        <Toaster />
-        <Sonner />
-        <BrowserRouter>
-          <Routes>
-            <Route path="/" element={<Index />} />
-            <Route path="/dashboard" element={<Navigate to="/" replace />} />
-            <Route path="/transacoes" element={<Navigate to="/" replace />} />
-            <Route path="/relatorios" element={<DashboardLayout><Relatorios /></DashboardLayout>} />
-            <Route path="/perfil" element={<Perfil />} />
-            <Route path="*" element={<NaoEncontrado />} />
-          </Routes>
-        </BrowserRouter>
-      </TooltipProvider>
-    </FinanceProvider>
+    <AuthProvider>
+      <FinanceProvider>
+        <TooltipProvider>
+          <Toaster />
+          <Sonner />
+          <BrowserRouter>
+            <Routes>
+              <Route path="/login" element={<Login />} />
+              <Route
+                path="/"
+                element={
+                  <RotaProtegida>
+                    <Index />
+                  </RotaProtegida>
+                }
+              />
+              <Route
+                path="/perfil"
+                element={
+                  <RotaProtegida>
+                    <Perfil />
+                  </RotaProtegida>
+                }
+              />
+              <Route path="/dashboard" element={<Navigate to="/" replace />} />
+              <Route path="/transacoes" element={<Navigate to="/" replace />} />
+              <Route path="/relatorios" element={<Navigate to="/" replace />} />
+              <Route path="*" element={<NaoEncontrado />} />
+            </Routes>
+          </BrowserRouter>
+        </TooltipProvider>
+      </FinanceProvider>
+    </AuthProvider>
   </QueryClientProvider>
 );
 

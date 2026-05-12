@@ -7,27 +7,29 @@ import { ItemTransacaoDeslizavel } from "./ItemTransacaoDeslizavel";
 interface ListaTransacoesProps {
   searchTerm?: string;
   selectedAccount?: string;
+  selectedCategory?: string;
   currentMonth?: string;
 }
 
-export const ListaTransacoes = ({ 
-  searchTerm = "", 
-  selectedAccount = "all", 
-  currentMonth 
+export const ListaTransacoes = ({
+  searchTerm = "",
+  selectedAccount = "all",
+  selectedCategory = "all",
+  currentMonth
 }: ListaTransacoesProps) => {
   const { transacoes, contas, deleteTransaction } = useFinancas();
   const [editingTransaction, setEditingTransaction] = useState<Transaction | null>(null);
-  
+
   // Filtra transações.
   let transacoesFiltradas = transacoes;
-  
+
   // Filtra por mês quando informado.
   if (currentMonth) {
-    transacoesFiltradas = transacoesFiltradas.filter(t => 
+    transacoesFiltradas = transacoesFiltradas.filter(t =>
       t.date.startsWith(currentMonth)
     );
   }
-  
+
   // Filtra por busca (descrição ou nome da conta).
   if (searchTerm) {
     transacoesFiltradas = transacoesFiltradas.filter(t => {
@@ -37,11 +39,18 @@ export const ListaTransacoes = ({
              nomeConta.includes(searchTerm.toLowerCase());
     });
   }
-  
+
   // Filtra por conta.
   if (selectedAccount !== "all") {
-    transacoesFiltradas = transacoesFiltradas.filter(t => 
+    transacoesFiltradas = transacoesFiltradas.filter(t =>
       t.accountId === selectedAccount
+    );
+  }
+
+  // Filtra por categoria.
+  if (selectedCategory !== "all") {
+    transacoesFiltradas = transacoesFiltradas.filter(t =>
+      t.categoryId === selectedCategory
     );
   }
   
