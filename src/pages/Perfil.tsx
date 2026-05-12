@@ -6,8 +6,20 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Camera } from "lucide-react";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
+import { Camera, LogOut, Trash2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { useAuth } from "@/contexts/AuthContext";
 
 interface PerfilUsuario {
   name: string;
@@ -20,7 +32,9 @@ export default function Perfil() {
     avatar: ""
   });
   const [isEditing, setIsEditing] = useState(false);
+  const [deletandoConta, setDeletandoConta] = useState(false);
   const { toast } = useToast();
+  const { signOut, deleteAccount } = useAuth();
 
   useEffect(() => {
     // Carrega perfil salvo no localStorage.
@@ -55,6 +69,19 @@ export default function Perfil() {
         }));
       };
       reader.readAsDataURL(file);
+    }
+  };
+
+  const handleDeleteAccount = async () => {
+    setDeletandoConta(true);
+    const { error } = await deleteAccount();
+    setDeletandoConta(false);
+    if (error) {
+      toast({
+        title: "Erro ao excluir conta",
+        description: "Não foi possível excluir a conta. Tente novamente.",
+        variant: "destructive",
+      });
     }
   };
 
@@ -137,8 +164,8 @@ export default function Perfil() {
                   <Button onClick={salvarPerfil}>
                     Salvar
                   </Button>
-                  <Button 
-                    variant="outline" 
+                  <Button
+                    variant="outline"
                     onClick={() => setIsEditing(false)}
                   >
                     Cancelar
@@ -149,6 +176,50 @@ export default function Perfil() {
                   Editar Perfil
                 </Button>
               )}
+            </div>
+
+            <hr className="border-gray-200" />
+
+            {/* Ações de conta */}
+            <div className="space-y-3">
+              <Button
+                variant="outline"
+                className="w-full flex items-center gap-2 text-gray-600 hover:text-gray-900"
+                onClick={signOut}
+              >
+                <LogOut className="w-4 h-4" />
+                Sair da conta
+              </Button>
+
+              <AlertDialog>
+                <AlertDialogTrigger asChild>
+                  <Button
+                    variant="outline"
+                    className="w-full flex items-center gap-2 text-red-600 border-red-200 hover:bg-red-50 hover:text-red-700"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                    Excluir conta permanentemente
+                  </Button>
+                </AlertDialogTrigger>
+                <AlertDialogContent>
+                  <AlertDialogHeader>
+                    <AlertDialogTitle>Excluir conta permanentemente?</AlertDialogTitle>
+                    <AlertDialogDescription>
+                      Esta ação não pode ser desfeita. Todos os seus dados — contas, transações, categorias e metas — serão excluídos permanentemente.
+                    </AlertDialogDescription>
+                  </AlertDialogHeader>
+                  <AlertDialogFooter>
+                    <AlertDialogCancel>Cancelar</AlertDialogCancel>
+                    <AlertDialogAction
+                      className="bg-red-600 hover:bg-red-700 text-white"
+                      onClick={handleDeleteAccount}
+                      disabled={deletandoConta}
+                    >
+                      {deletandoConta ? "Excluindo..." : "Sim, excluir minha conta"}
+                    </AlertDialogAction>
+                  </AlertDialogFooter>
+                </AlertDialogContent>
+              </AlertDialog>
             </div>
           </CardContent>
         </Card>
