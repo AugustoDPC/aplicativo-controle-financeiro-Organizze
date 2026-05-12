@@ -1,11 +1,12 @@
 
 import React, { useState, useEffect } from "react";
 import { NavLink } from "react-router-dom";
-import { Home, User, Sun, Moon } from "lucide-react";
+import { Home, User, Sun, Moon, LogOut } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { useTheme } from "@/hooks/use-theme";
 import { useFinancas } from "@/contexts/FinancasContext";
+import { useAuth } from "@/contexts/AuthContext";
 
 interface DashboardLayoutProps {
   children: React.ReactNode;
@@ -20,6 +21,7 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({ children }) =>
   const [userProfile, setUserProfile] = useState({ name: "user!", avatar: "" });
   const [tema, alternarTema] = useTheme();
   const { metas } = useFinancas();
+  const { signOut } = useAuth();
   const metasCriticas = metas.filter((m) => m.status === "critico").length;
 
   useEffect(() => {
@@ -84,7 +86,7 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({ children }) =>
             </div>
 
             {/* Navigation */}
-            <nav className="px-2 space-y-1">
+            <nav className="px-2 space-y-1 flex-1">
               {navItems.map(({ to, label, icon: Icon, end }) => (
                 <NavLink
                   key={to}
@@ -103,6 +105,17 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({ children }) =>
                 </NavLink>
               ))}
             </nav>
+          </div>
+
+          {/* Logout button at bottom of sidebar */}
+          <div className="px-2 pb-4">
+            <button
+              onClick={signOut}
+              className="flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium w-full text-gray-600 dark:text-gray-300 hover:bg-red-50 dark:hover:bg-red-900/20 hover:text-red-600 dark:hover:text-red-400 transition-colors"
+            >
+              <LogOut className="w-5 h-5 flex-shrink-0" />
+              Sair da conta
+            </button>
           </div>
         </div>
       </div>
@@ -137,6 +150,13 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({ children }) =>
         >
           {tema === "dark" ? <Sun className="w-5 h-5 mb-1" /> : <Moon className="w-5 h-5 mb-1" />}
           {tema === "dark" ? "Claro" : "Escuro"}
+        </button>
+        <button
+          className="flex-1 flex flex-col items-center py-2 text-xs font-medium text-red-500 dark:text-red-400"
+          onClick={signOut}
+        >
+          <LogOut className="w-5 h-5 mb-1" />
+          Sair
         </button>
       </nav>
 

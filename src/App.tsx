@@ -1,4 +1,4 @@
-
+import React from "react";
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -8,6 +8,7 @@ import Index from "./pages/Index";
 import Perfil from "./pages/Perfil";
 import NaoEncontrado from "./pages/NaoEncontrado";
 import Login from "./pages/Login";
+import RedefinirSenha from "./pages/RedefinirSenha";
 import { FinanceProvider } from "./contexts/FinancasContext";
 import { AuthProvider, useAuth } from "./contexts/AuthContext";
 
@@ -19,7 +20,7 @@ const RotaProtegida: React.FC<{ children: React.ReactNode }> = ({ children }) =>
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-gray-900" />
+        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-violet-600" />
       </div>
     );
   }
@@ -31,8 +32,6 @@ const RotaProtegida: React.FC<{ children: React.ReactNode }> = ({ children }) =>
   return <>{children}</>;
 };
 
-import React from "react";
-
 const App = () => (
   <QueryClientProvider client={queryClient}>
     <AuthProvider>
@@ -43,6 +42,7 @@ const App = () => (
           <BrowserRouter>
             <Routes>
               <Route path="/login" element={<Login />} />
+              <Route path="/redefinir-senha" element={<RedefinirSenha />} />
               <Route
                 path="/"
                 element={
