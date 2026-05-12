@@ -6,7 +6,6 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { useTheme } from "@/hooks/use-theme";
 import { useFinancas } from "@/contexts/FinancasContext";
-import { useAuth } from "@/contexts/AuthContext";
 
 interface DashboardLayoutProps {
   children: React.ReactNode;
@@ -21,7 +20,6 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({ children }) =>
   const [userProfile, setUserProfile] = useState({ name: "user!", avatar: "" });
   const [tema, alternarTema] = useTheme();
   const { metas } = useFinancas();
-  const { signOut } = useAuth();
   const metasCriticas = metas.filter((m) => m.status === "critico").length;
 
   useEffect(() => {

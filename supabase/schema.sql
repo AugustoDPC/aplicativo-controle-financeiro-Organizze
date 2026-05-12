@@ -89,3 +89,15 @@ create policy "metas: acesso do proprio usuario"
   on public.metas
   for all
   using (auth.uid() = user_id);
+
+-- Função para excluir a conta do usuário autenticado e todos os seus dados
+create or replace function public.delete_account()
+returns void
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  delete from auth.users where id = auth.uid();
+end;
+$$;

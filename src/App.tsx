@@ -11,6 +11,7 @@ import Login from "./pages/Login";
 import RedefinirSenha from "./pages/RedefinirSenha";
 import { FinanceProvider } from "./contexts/FinancasContext";
 import { AuthProvider, useAuth } from "./contexts/AuthContext";
+import { DashboardLayout } from "./components/layout/DashboardLayout";
 
 const queryClient = new QueryClient();
 
@@ -20,7 +21,7 @@ const RotaProtegida: React.FC<{ children: React.ReactNode }> = ({ children }) =>
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-violet-600" />
+        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-green-600" />
       </div>
     );
   }
@@ -52,6 +53,14 @@ const App = () => (
                 }
               />
               <Route
+                path="/relatorios"
+                element={
+                  <RotaProtegida>
+                    <DashboardLayout><Relatorios /></DashboardLayout>
+                  </RotaProtegida>
+                }
+              />
+              <Route
                 path="/perfil"
                 element={
                   <RotaProtegida>
@@ -61,7 +70,6 @@ const App = () => (
               />
               <Route path="/dashboard" element={<Navigate to="/" replace />} />
               <Route path="/transacoes" element={<Navigate to="/" replace />} />
-              <Route path="/relatorios" element={<Navigate to="/" replace />} />
               <Route path="*" element={<NaoEncontrado />} />
             </Routes>
           </BrowserRouter>

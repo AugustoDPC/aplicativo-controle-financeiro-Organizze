@@ -102,7 +102,7 @@ export default function RedefinirSenha() {
             <Button
               type="submit"
               disabled={carregando}
-              className="w-full bg-violet-600 hover:bg-violet-700 text-white rounded-xl py-2 font-semibold"
+              className="w-full bg-green-600 hover:bg-green-700 text-white rounded-xl py-2 font-semibold"
             >
               {carregando ? "Salvando..." : "Salvar nova senha"}
             </Button>

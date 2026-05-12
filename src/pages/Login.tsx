@@ -103,7 +103,7 @@ export default function Login() {
               onClick={() => trocarModo("login")}
               className={`flex-1 py-1.5 rounded-full text-sm font-medium transition-all ${
                 modo === "login"
-                  ? "bg-violet-600 text-white shadow"
+                  ? "bg-green-600 text-white shadow"
                   : "text-gray-500 hover:text-gray-700"
               }`}
             >
@@ -114,7 +114,7 @@ export default function Login() {
               onClick={() => trocarModo("cadastro")}
               className={`flex-1 py-1.5 rounded-full text-sm font-medium transition-all ${
                 modo === "cadastro"
-                  ? "bg-violet-600 text-white shadow"
+                  ? "bg-green-600 text-white shadow"
                   : "text-gray-500 hover:text-gray-700"
               }`}
             >
@@ -202,7 +202,7 @@ export default function Login() {
               <button
                 type="button"
                 onClick={() => trocarModo("recuperar")}
-                className="text-violet-600 hover:underline"
+                className="text-green-600 hover:underline"
               >
                 Esqueci a senha
               </button>
@@ -212,7 +212,7 @@ export default function Login() {
           <Button
             type="submit"
             disabled={carregando}
-            className="w-full bg-violet-600 hover:bg-violet-700 text-white rounded-xl py-2 font-semibold"
+            className="w-full bg-green-600 hover:bg-green-700 text-white rounded-xl py-2 font-semibold"
           >
             {carregando
               ? "Aguarde..."
@@ -229,7 +229,7 @@ export default function Login() {
           <button
             type="button"
             onClick={() => trocarModo("login")}
-            className="mt-4 w-full text-sm text-gray-500 hover:text-violet-600 text-center"
+            className="mt-4 w-full text-sm text-gray-500 hover:text-green-600 text-center"
           >
             ← Voltar ao login
           </button>
