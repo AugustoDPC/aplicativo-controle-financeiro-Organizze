@@ -8,7 +8,7 @@ import { PieChart as PieChartIcon } from "lucide-react";
 export const DespesasPorCategoria = () => {
   const { resumo } = useFinancas();
 
-  const data = resumo.expensesByCategory.filter(cat => cat.amount > 0);
+  const data = (resumo.expensesByCategory ?? []).filter(cat => cat.amount > 0);
 
   if (data.length === 0) {
     return (
