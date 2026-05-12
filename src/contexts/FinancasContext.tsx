@@ -234,7 +234,7 @@ export const FinancasProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       setTotalDespesaRecorrente(0);
       setCategorias(defaultCategories);
       setMetas([]);
-      setResumo({ totalReceitas: 0, totalDespesas: 0, saldoDisponivel: 0, despesasPorCategoria: [] });
+      setResumo({ totalReceitas: 0, totalDespesas: 0, saldoDisponivel: 0, despesasPorCategoria: [], expensesByCategory: [] });
     }
   }, [user?.id]);
 
