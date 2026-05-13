@@ -76,7 +76,7 @@ const Index = () => {
             </TabsTrigger>
           </TabsList>
 
-          {!isMobile && (
+          {!isMobile && activeTab === "inicio" && (
             <Button onClick={() => setIsAddTransactionOpen(true)}>
               <Plus className="w-4 h-4 mr-2" />
               Nova transação
@@ -151,6 +151,8 @@ const Index = () => {
           <ResumoSaldo
             selectedAccount={selectedAccount}
             currentMonth={currentMonth}
+            searchTerm={searchTerm}
+            selectedCategory={selectedCategory}
           />
         </TabsContent>
 
@@ -164,7 +166,7 @@ const Index = () => {
       </Tabs>
 
       {/* Botão flutuante mobile — único, abre o modal unificado */}
-      {isMobile && (activeTab === "inicio" || activeTab === "transacoes") && (
+      {isMobile && activeTab === "inicio" && (
         <Button
           onClick={() => setIsAddTransactionOpen(true)}
           size="icon"

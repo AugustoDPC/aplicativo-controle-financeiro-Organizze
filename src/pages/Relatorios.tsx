@@ -3,7 +3,6 @@ import { useState } from "react";
 import { useFinancas } from "@/contexts/FinancasContext";
 import { formatCurrency } from "@/utils/formatters";
 import { transacoesParaMes } from "@/utils/recorrentes";
-import { getCategoryById } from "@/services/storageService";
 import { ChevronLeft, ChevronRight, Printer } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { exportarRelatorioComoHTML } from "@/utils/exportPdf";
@@ -17,7 +16,7 @@ import {
 } from "recharts";
 
 const Relatorios = () => {
-  const { transacoes, resumo } = useFinancas();
+  const { transacoes, resumo, categorias } = useFinancas();
   const [dataAtual, setDataAtual] = useState(new Date());
 
   const mesAtual = dataAtual.toISOString().substring(0, 7);
@@ -47,12 +46,12 @@ const Relatorios = () => {
       if (existing) {
         existing.amount += transaction.amount;
       } else {
-        const category = getCategoryById(transaction.categoryId);
+        const cat = categorias.find(c => c.id === transaction.categoryId);
         acc.push({
           categoryId: transaction.categoryId,
-          categoryName: category ? category.name : 'Outros',
-          color: category ? category.color : '#94a3b8',
-          amount: transaction.amount
+          categoryName: cat ? cat.name : 'Outros',
+          color: cat ? cat.color : '#94a3b8',
+          amount: transaction.amount,
         });
       }
       return acc;

@@ -135,7 +135,14 @@ export const FinancasProvider: React.FC<{ children: React.ReactNode }> = ({ chil
           .filter((t) => t.type === "expense" && t.categoryId === meta.categoryId)
           .reduce((s, t) => s + t.amount, 0);
       } else {
-        valorAtual = Math.max(0, totalIncome - totalExpenses);
+        if (meta.categoryId) {
+          valorAtual = txAtuais
+            .filter(t => t.categoryId === meta.categoryId)
+            .reduce((s, t) => s + (t.type === "income" ? t.amount : -t.amount), 0);
+          valorAtual = Math.max(0, valorAtual);
+        } else {
+          valorAtual = Math.max(0, totalIncome - totalExpenses);
+        }
       }
 
       const percentual = meta.valorAlvo > 0
