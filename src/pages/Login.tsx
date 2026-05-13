@@ -77,7 +77,7 @@ export default function Login() {
       return;
     }
 
-    const { error } = await signIn(email, senha);
+    const { error } = await signIn(email, senha, lembrar);
     setCarregando(false);
     if (error) {
       setErro(traduzirErro(error.message));
