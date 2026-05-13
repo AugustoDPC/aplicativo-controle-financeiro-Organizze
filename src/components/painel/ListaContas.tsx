@@ -17,7 +17,11 @@ import { FormularioAdicionarConta } from "../formularios/FormularioAdicionarCont
 import { Dialog, DialogContent, DialogTitle, DialogDescription, DialogTrigger } from "@/components/ui/dialog";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
 
-export const ListaContas = () => {
+interface ListaContasProps {
+  showBalance: boolean;
+}
+
+export const ListaContas = ({ showBalance }: ListaContasProps) => {
   const { contas, deleteAccount } = useFinancas();
   const [isAddAccountOpen, setIsAddAccountOpen] = useState(false);
 
@@ -93,7 +97,7 @@ export const ListaContas = () => {
               </div>
               <div className="flex items-center gap-2">
                 <div className="font-medium">
-                  {formatCurrency(account.balance)}
+                  {showBalance ? formatCurrency(account.balance) : "••••"}
                 </div>
                 <AlertDialog>
                   <AlertDialogTrigger asChild>

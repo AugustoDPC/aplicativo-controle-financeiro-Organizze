@@ -65,6 +65,29 @@ export const updateConta = async (
   if (error) throw error;
 };
 
+export const atualizarSaldoConta = async (
+  accountId: string,
+  userId: string,
+  delta: number,
+): Promise<void> => {
+  const { data, error: readError } = await supabase
+    .from("contas")
+    .select("balance")
+    .eq("id", accountId)
+    .eq("user_id", userId)
+    .single();
+
+  if (readError) throw readError;
+
+  const { error } = await supabase
+    .from("contas")
+    .update({ balance: (data.balance ?? 0) + delta })
+    .eq("id", accountId)
+    .eq("user_id", userId);
+
+  if (error) throw error;
+};
+
 export const deleteConta = async (id: string, userId: string): Promise<void> => {
   // Delete all transactions linked to this account first
   const { error: txError } = await supabase

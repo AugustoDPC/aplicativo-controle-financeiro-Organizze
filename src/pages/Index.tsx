@@ -23,6 +23,7 @@ import { transacoesParaMes } from "@/utils/recorrentes";
 const Index = () => {
   const [isAddTransactionOpen, setIsAddTransactionOpen] = useState(false);
   const [activeTab, setActiveTab] = useState("inicio");
+  const [showBalance, setShowBalance] = useState(true);
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedAccount, setSelectedAccount] = useState("all");
   const [selectedCategory, setSelectedCategory] = useState("all");
@@ -85,12 +86,12 @@ const Index = () => {
 
         <TabsContent value="inicio">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
-            <CartaoSaldo />
+            <CartaoSaldo showBalance={showBalance} onToggle={() => setShowBalance((v) => !v)} />
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div className="md:col-span-1 space-y-4">
-              <ListaContas />
+              <ListaContas showBalance={showBalance} />
               <ResumoParcelamentos />
             </div>
             <div className="md:col-span-2">
