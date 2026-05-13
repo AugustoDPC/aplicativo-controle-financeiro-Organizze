@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { CartaoSaldo } from "@/components/painel/CartaoSaldo";
 import { ListaContas } from "@/components/painel/ListaContas";
@@ -10,18 +10,11 @@ import { ResumoSaldo } from "@/components/transacoes/ResumoSaldo";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { FormularioAdicionarTransacao } from "@/components/formularios/FormularioAdicionarTransacao";
-import { FormularioAdicionarTransacaoParcelada } from "@/components/formularios/FormularioAdicionarTransacaoParcelada";
-import { PlusCircle, CreditCard, Plus, ChevronLeft, ChevronRight, List, BarChart3, Target, Download } from "lucide-react";
+import { PlusCircle, Plus, ChevronLeft, ChevronRight, List, BarChart3, Target, Download } from "lucide-react";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { useFinancas } from "@/contexts/FinancasContext";
 import { ResumoParcelamentos } from "@/components/painel/ResumoParcelamentos";
 import { exportarTransacoesCSV } from "@/utils/exportCsv";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import Relatorios from "./Relatorios";
 import { PainelMetas } from "@/components/metas/PainelMetas";
@@ -29,7 +22,6 @@ import { transacoesParaMes } from "@/utils/recorrentes";
 
 const Index = () => {
   const [isAddTransactionOpen, setIsAddTransactionOpen] = useState(false);
-  const [isAddInstallmentOpen, setIsAddInstallmentOpen] = useState(false);
   const [activeTab, setActiveTab] = useState("inicio");
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedAccount, setSelectedAccount] = useState("all");
@@ -40,9 +32,9 @@ const Index = () => {
   const metasCriticas = metas.filter((m) => m.status === "critico").length;
 
   const currentMonth = currentDate.toISOString().substring(0, 7);
-  const monthYear = currentDate.toLocaleDateString('pt-BR', { 
-    month: 'long', 
-    year: 'numeric' 
+  const monthYear = currentDate.toLocaleDateString('pt-BR', {
+    month: 'long',
+    year: 'numeric',
   });
 
   const navigateMonth = (direction: 'prev' | 'next') => {
@@ -84,24 +76,10 @@ const Index = () => {
           </TabsList>
 
           {!isMobile && (
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button>
-                  <Plus className="w-4 h-4 mr-2" />
-                  Nova transação
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent>
-                <DropdownMenuItem onClick={() => setIsAddTransactionOpen(true)}>
-                  <PlusCircle className="w-4 h-4 mr-2" />
-                  Transação simples
-                </DropdownMenuItem>
-                <DropdownMenuItem onClick={() => setIsAddInstallmentOpen(true)}>
-                  <CreditCard className="w-4 h-4 mr-2" />
-                  Despesa parcelada
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
+            <Button onClick={() => setIsAddTransactionOpen(true)}>
+              <Plus className="w-4 h-4 mr-2" />
+              Nova transação
+            </Button>
           )}
         </div>
 
@@ -169,7 +147,7 @@ const Index = () => {
             currentMonth={currentMonth}
           />
 
-          <ResumoSaldo 
+          <ResumoSaldo
             selectedAccount={selectedAccount}
             currentMonth={currentMonth}
           />
@@ -184,37 +162,21 @@ const Index = () => {
         </TabsContent>
       </Tabs>
 
+      {/* Botão flutuante mobile — único, abre o modal unificado */}
       {isMobile && (activeTab === "inicio" || activeTab === "transacoes") && (
-        <div className="fixed bottom-24 right-5 flex flex-col gap-2">
-          <Button
-            onClick={() => setIsAddInstallmentOpen(true)}
-            size="icon"
-            variant="outline"
-            className="h-12 w-12 rounded-full shadow-lg"
-          >
-            <CreditCard className="h-6 w-6" />
-          </Button>
-          <Button
-            onClick={() => setIsAddTransactionOpen(true)}
-            size="icon"
-            className="h-14 w-14 rounded-full shadow-lg"
-          >
-            <PlusCircle className="h-8 w-8" />
-          </Button>
-        </div>
+        <Button
+          onClick={() => setIsAddTransactionOpen(true)}
+          size="icon"
+          className="fixed bottom-24 right-5 h-14 w-14 rounded-full shadow-lg"
+        >
+          <PlusCircle className="h-8 w-8" />
+        </Button>
       )}
 
       <Dialog open={isAddTransactionOpen} onOpenChange={setIsAddTransactionOpen}>
         <DialogContent>
           <DialogTitle>Adicionar Transação</DialogTitle>
           <FormularioAdicionarTransacao onClose={() => setIsAddTransactionOpen(false)} />
-        </DialogContent>
-      </Dialog>
-
-      <Dialog open={isAddInstallmentOpen} onOpenChange={setIsAddInstallmentOpen}>
-        <DialogContent>
-          <DialogTitle>Adicionar Despesa Parcelada</DialogTitle>
-          <FormularioAdicionarTransacaoParcelada onClose={() => setIsAddInstallmentOpen(false)} />
         </DialogContent>
       </Dialog>
     </DashboardLayout>
