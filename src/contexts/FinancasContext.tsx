@@ -9,7 +9,7 @@ import {
   Meta,
 } from "../types/finance";
 import { defaultCategories } from "../services/categoriasService";
-import { getContas, addConta, updateConta, deleteConta } from "../services/supabase/contasSupabase";
+import { getContas, addConta, updateConta, deleteConta, atualizarSaldoConta } from "../services/supabase/contasSupabase";
 import { getCategorias, addCategoria as addCategoriaSupabase, updateCategoria as updateCategoriaSupabase, deleteCategoria as deleteCategoriaSupabase } from "../services/supabase/categoriasSupabase";
 import { getTransacoes, addTransacao, addTransacaoParcelada, updateTransacao, deleteTransacao, deleteTransacaoParceladaGroup } from "../services/supabase/transacoesSupabase";
 import { getReceitas, addReceita, updateReceita, deleteReceita } from "../services/supabase/receitasSupabase";
@@ -279,6 +279,8 @@ export const FinancasProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     if (!user?.id) return;
     try {
       await addTransacao(transaction, user.id);
+      const delta = transaction.type === "income" ? transaction.amount : -transaction.amount;
+      await atualizarSaldoConta(transaction.accountId, user.id, delta);
       await atualizarDados();
       notif.transacaoAdicionada();
     } catch (error) {
@@ -297,6 +299,8 @@ export const FinancasProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     if (!user?.id) return;
     try {
       await addTransacaoParcelada(data, user.id);
+      // Todas as parcelas são despesas; desconta o total do saldo
+      await atualizarSaldoConta(data.accountId, user.id, -data.totalAmount);
       await atualizarDados();
       notif.sucesso(
         "Despesa parcelada adicionada",
@@ -310,7 +314,23 @@ export const FinancasProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   const atualizarTransacao = async (transaction: Transaction) => {
     if (!user?.id) return;
     try {
+      const antiga = transacoes.find((t) => t.id === transaction.id);
       await updateTransacao(transaction, user.id);
+
+      if (antiga) {
+        // Reverte o efeito da transação antiga no saldo
+        const deltaAntigo = antiga.type === "income" ? -antiga.amount : antiga.amount;
+        // Aplica o efeito da transação nova
+        const deltaNovo = transaction.type === "income" ? transaction.amount : -transaction.amount;
+
+        if (antiga.accountId === transaction.accountId) {
+          await atualizarSaldoConta(transaction.accountId, user.id, deltaAntigo + deltaNovo);
+        } else {
+          await atualizarSaldoConta(antiga.accountId, user.id, deltaAntigo);
+          await atualizarSaldoConta(transaction.accountId, user.id, deltaNovo);
+        }
+      }
+
       await atualizarDados();
       notif.transacaoAtualizada();
     } catch (error) {
@@ -321,7 +341,13 @@ export const FinancasProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   const removerTransacao = async (transactionId: string) => {
     if (!user?.id) return;
     try {
+      const tx = transacoes.find((t) => t.id === transactionId);
       await deleteTransacao(transactionId, user.id);
+      if (tx) {
+        // Reverte o efeito da transação excluída no saldo
+        const delta = tx.type === "income" ? -tx.amount : tx.amount;
+        await atualizarSaldoConta(tx.accountId, user.id, delta);
+      }
       await atualizarDados();
       notif.transacaoRemovida();
     } catch (error) {
@@ -332,7 +358,15 @@ export const FinancasProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   const removerGrupoParcelas = async (installmentId: string) => {
     if (!user?.id) return;
     try {
+      const parcelas = transacoes.filter(
+        (t) => t.installments?.installmentId === installmentId,
+      );
       await deleteTransacaoParceladaGroup(installmentId, user.id);
+      if (parcelas.length > 0) {
+        // Parcelas são sempre despesas; reverte o total do saldo
+        const totalAmount = parcelas.reduce((sum, t) => sum + t.amount, 0);
+        await atualizarSaldoConta(parcelas[0].accountId, user.id, totalAmount);
+      }
       await atualizarDados();
       notif.sucesso("Parcelas removidas", "Todas as parcelas foram removidas com sucesso.");
     } catch (error) {
