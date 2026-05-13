@@ -66,6 +66,15 @@ export const updateConta = async (
 };
 
 export const deleteConta = async (id: string, userId: string): Promise<void> => {
+  // Delete all transactions linked to this account first
+  const { error: txError } = await supabase
+    .from("transacoes")
+    .delete()
+    .eq("account_id", id)
+    .eq("user_id", userId);
+
+  if (txError) throw txError;
+
   const { error } = await supabase
     .from("contas")
     .delete()

@@ -160,3 +160,13 @@ export const deleteTransacao = async (id: string, userId: string): Promise<void>
 
   if (error) throw error;
 };
+
+export const deleteTransacaoParceladaGroup = async (installmentId: string, userId: string): Promise<void> => {
+  const { error } = await supabase
+    .from("transacoes")
+    .delete()
+    .eq("installment_id", installmentId)
+    .eq("user_id", userId);
+
+  if (error) throw error;
+};

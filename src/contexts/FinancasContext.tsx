@@ -11,7 +11,7 @@ import {
 import { defaultCategories } from "../services/categoriasService";
 import { getContas, addConta, updateConta, deleteConta } from "../services/supabase/contasSupabase";
 import { getCategorias, addCategoria as addCategoriaSupabase, updateCategoria as updateCategoriaSupabase, deleteCategoria as deleteCategoriaSupabase } from "../services/supabase/categoriasSupabase";
-import { getTransacoes, addTransacao, addTransacaoParcelada, updateTransacao, deleteTransacao } from "../services/supabase/transacoesSupabase";
+import { getTransacoes, addTransacao, addTransacaoParcelada, updateTransacao, deleteTransacao, deleteTransacaoParceladaGroup } from "../services/supabase/transacoesSupabase";
 import { getReceitas, addReceita, updateReceita, deleteReceita } from "../services/supabase/receitasSupabase";
 import { getMetas as getMetasSupabase, addMeta as addMetaSupabase, updateMeta as updateMetaSupabase, deleteMeta as deleteMetaSupabase } from "../services/supabase/metasSupabase";
 import { obterMesAno } from "@/utils/datas";
@@ -66,6 +66,7 @@ interface FinancasContextType {
   }) => Promise<void>;
   updateTransaction: (transaction: Transaction) => Promise<void>;
   deleteTransaction: (transactionId: string) => Promise<void>;
+  deleteInstallmentGroup: (installmentId: string) => Promise<void>;
   addMonthlyIncome: (income: Omit<MonthlyIncome, "id">) => Promise<void>;
   updateMonthlyIncome: (income: MonthlyIncome) => Promise<void>;
   deleteMonthlyIncome: (incomeId: string) => Promise<void>;
@@ -328,6 +329,17 @@ export const FinancasProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     }
   };
 
+  const removerGrupoParcelas = async (installmentId: string) => {
+    if (!user?.id) return;
+    try {
+      await deleteTransacaoParceladaGroup(installmentId, user.id);
+      await atualizarDados();
+      notif.sucesso("Parcelas removidas", "Todas as parcelas foram removidas com sucesso.");
+    } catch (error) {
+      notif.erroTransacao();
+    }
+  };
+
   const adicionarReceitaMensal = async (income: Omit<MonthlyIncome, "id">) => {
     if (!user?.id) return;
     try {
@@ -418,11 +430,15 @@ export const FinancasProvider: React.FC<{ children: React.ReactNode }> = ({ chil
 
   const removerMeta = async (metaId: string) => {
     if (!user?.id) return;
+    // Optimistic update: remove from UI immediately
+    setMetas((prev) => prev.filter((m) => m.id !== metaId));
     try {
       await deleteMetaSupabase(metaId, user.id);
       await atualizarDados();
       notif.metaRemovida();
     } catch {
+      // Revert optimistic update on failure
+      await atualizarDados();
       notif.erroMeta();
     }
   };
@@ -445,6 +461,7 @@ export const FinancasProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         addInstallmentTransaction: adicionarTransacaoParcelada,
         updateTransaction: atualizarTransacao,
         deleteTransaction: removerTransacao,
+        deleteInstallmentGroup: removerGrupoParcelas,
         addMonthlyIncome: adicionarReceitaMensal,
         updateMonthlyIncome: atualizarReceitaMensal,
         deleteMonthlyIncome: removerReceitaMensal,
