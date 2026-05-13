@@ -10,6 +10,7 @@ import { Transaction, CategoryType } from "@/types/finance";
 import { useToast } from "@/hooks/use-toast";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { RefreshCw } from "lucide-react";
+import { mesAnterior } from "@/utils/recorrentes";
 
 interface FormularioEditarTransacaoProps {
   transaction: Transaction;
@@ -40,7 +41,8 @@ export const FormularioEditarTransacao = ({ transaction, onClose }: FormularioEd
     defaultValues: {
       description: transaction.description,
       amount: transaction.amount,
-      date: transaction.date,
+      // Para recorrentes, mostra a data original (não a projetada para o mês visualizado).
+      date: transaction.originalDate ?? transaction.date,
       categoryId: transaction.categoryId,
       accountId: transaction.accountId,
       isRecurring: transaction.isRecurring ?? false,
@@ -50,15 +52,52 @@ export const FormularioEditarTransacao = ({ transaction, onClose }: FormularioEd
 
   const onSubmit = (values: z.infer<typeof formSchema>) => {
     try {
+      const wasRecurring = transaction.isRecurring === true;
+      const willBeRecurring = values.isRecurring;
+
+      // Data real no banco (não a data projetada para o mês visualizado).
+      const dateParaSalvar = transaction.originalDate ?? transaction.date;
+
+      let isRecurringFinal = willBeRecurring;
+      let recurringEndDate: string | undefined = transaction.recurringEndDate;
+
+      if (wasRecurring && !willBeRecurring) {
+        // Usuário desmarcou "recorrente" → parar a recorrência.
+        // O mês visualizado é derivado da data projetada (transaction.date).
+        const mesVisualizado = transaction.date.substring(0, 7);
+        const mesOriginal = dateParaSalvar.substring(0, 7);
+
+        if (mesVisualizado === mesOriginal) {
+          // Parando no próprio mês de criação = transformar em transação normal.
+          isRecurringFinal = false;
+          recurringEndDate = undefined;
+        } else {
+          // Parando em mês futuro = manter recorrente até o mês anterior.
+          isRecurringFinal = true; // continua "recurring=true" no banco
+          recurringEndDate = mesAnterior(mesVisualizado);
+        }
+      } else if (wasRecurring && willBeRecurring) {
+        // Continua recorrente (possivelmente reativando após ter sido parada).
+        isRecurringFinal = true;
+        recurringEndDate = undefined; // limpa qualquer data de fim → recorrente para sempre
+      } else {
+        // Não era e não será recorrente.
+        isRecurringFinal = false;
+        recurringEndDate = undefined;
+      }
+
       const updatedTransaction: Transaction = {
         ...transaction,
         description: values.description,
         amount: values.amount,
-        date: values.date,
+        date: dateParaSalvar,
         categoryId: values.categoryId as CategoryType,
         accountId: values.accountId,
-        isRecurring: values.isRecurring,
+        isRecurring: isRecurringFinal,
+        recurringEndDate,
         installments: transaction.installments,
+        // Limpa campo virtual antes de persistir.
+        originalDate: undefined,
       };
 
       updateTransaction(updatedTransaction);

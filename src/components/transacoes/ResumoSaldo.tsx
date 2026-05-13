@@ -2,6 +2,7 @@
 import { useFinancas } from "@/contexts/FinancasContext";
 import { formatCurrency } from "@/utils/formatters";
 import { Card } from "@/components/ui/card";
+import { transacoesParaMes } from "@/utils/recorrentes";
 
 interface ResumoSaldoProps {
   selectedAccount: string;
@@ -12,10 +13,8 @@ export const ResumoSaldo = ({ selectedAccount, currentMonth }: ResumoSaldoProps)
   const { contas, transacoes } = useFinancas();
 
   const getBalanceInfo = () => {
-    // Filtrar transações do mês selecionado
-    const monthTransactions = transacoes.filter(t => 
-      t.date.startsWith(currentMonth)
-    );
+    // Inclui recorrentes projetadas para o mês selecionado.
+    const monthTransactions = transacoesParaMes(transacoes, currentMonth);
 
     if (selectedAccount === "all") {
       // Filtrar transações de todas as contas para o mês selecionado

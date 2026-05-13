@@ -4,7 +4,7 @@ import { formatCurrency } from "@/utils/formatters";
 import { useFinancas } from "@/contexts/FinancasContext";
 import { useIsMobile } from "@/hooks/use-mobile";
 import * as Icons from "lucide-react";
-import { CreditCard, Edit3, Trash2 } from "lucide-react";
+import { CreditCard, Edit3, Trash2, RefreshCw } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTrigger } from "@/components/ui/dialog";
@@ -164,6 +164,12 @@ export const ItemTransacaoDeslizavel = ({
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-2 mb-1">
                 <span className="font-medium truncate">{transaction.description}</span>
+                {transaction.isRecurring && (
+                  <Badge variant="secondary" className="text-xs flex-shrink-0 gap-1">
+                    <RefreshCw className="w-2.5 h-2.5" />
+                    Fixo
+                  </Badge>
+                )}
                 {transaction.installments && (
                   <Badge variant="outline" className="text-xs flex-shrink-0">
                     <CreditCard className="w-3 h-3 mr-1" />
@@ -227,6 +233,12 @@ export const ItemTransacaoDeslizavel = ({
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 mb-1">
             <span className="font-medium truncate">{transaction.description}</span>
+            {transaction.isRecurring && (
+              <Badge variant="secondary" className="text-xs flex-shrink-0 gap-1">
+                <RefreshCw className="w-2.5 h-2.5" />
+                Fixo
+              </Badge>
+            )}
             {transaction.installments && (
               <Badge variant="outline" className="text-xs flex-shrink-0">
                 <CreditCard className="w-3 h-3 mr-1" />

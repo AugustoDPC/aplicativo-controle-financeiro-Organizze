@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { useFinancas } from "@/contexts/FinancasContext";
 import { formatCurrency } from "@/utils/formatters";
+import { transacoesParaMes } from "@/utils/recorrentes";
 import { getCategoryById } from "@/services/storageService";
 import { ChevronLeft, ChevronRight, Printer } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -35,10 +36,8 @@ const Relatorios = () => {
     setDataAtual(novaData);
   };
 
-  // Filtra transações pelo mês atual.
-  const transacoesDoMes = transacoes.filter(t => 
-    t.date.startsWith(mesAtual)
-  );
+  // Filtra transações pelo mês atual, incluindo recorrentes projetadas.
+  const transacoesDoMes = transacoesParaMes(transacoes, mesAtual);
 
   // Calcula despesas por categoria no mês atual.
   const despesasPorCategoria = transacoesDoMes

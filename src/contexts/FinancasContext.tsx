@@ -15,6 +15,7 @@ import { getTransacoes, addTransacao, addTransacaoParcelada, updateTransacao, de
 import { getReceitas, addReceita, updateReceita, deleteReceita } from "../services/supabase/receitasSupabase";
 import { getMetas as getMetasSupabase, addMeta as addMetaSupabase, updateMeta as updateMetaSupabase, deleteMeta as deleteMetaSupabase } from "../services/supabase/metasSupabase";
 import { obterMesAno } from "@/utils/datas";
+import { transacoesParaMes } from "@/utils/recorrentes";
 import { useToast } from "@/hooks/use-toast";
 import { criarNotificador } from "@/utils/notificacoes";
 import { useAuth } from "./AuthContext";
@@ -117,7 +118,7 @@ export const FinancasProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     totalExpenses: number,
   ): MetaComProgresso[] => {
     const mesAtual = obterMesAno();
-    const txMes = txAtuais.filter((t) => t.date.startsWith(mesAtual));
+    const txMes = transacoesParaMes(txAtuais, mesAtual);
 
     return metasRaw.map((meta) => {
       let valorAtual = 0;
@@ -149,7 +150,7 @@ export const FinancasProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     contasAtuais: Account[],
   ) => {
     const mesAtual = obterMesAno();
-    const txMes = txAtuais.filter((t) => t.date.startsWith(mesAtual));
+    const txMes = transacoesParaMes(txAtuais, mesAtual);
 
     const txIncome = txMes
       .filter((t) => t.type === "income")

@@ -3,6 +3,7 @@ import { useFinancas } from "@/contexts/FinancasContext";
 import { formatCurrency } from "@/utils/formatters";
 import { Eye, EyeOff } from "lucide-react";
 import { useState } from "react";
+import { transacoesParaMes } from "@/utils/recorrentes";
 
 export const CartaoSaldo = () => {
   const { resumo, transacoes } = useFinancas();
@@ -12,25 +13,20 @@ export const CartaoSaldo = () => {
     setShowBalance(!showBalance);
   };
 
-  // Calcula os totais mensais do mês atual.
+  // Calcula os totais mensais do mês atual incluindo recorrentes projetadas.
   const getCurrentMonthTotals = () => {
     const currentDate = new Date();
     const currentMonth = currentDate.getFullYear() + '-' + String(currentDate.getMonth() + 1).padStart(2, '0');
-    
+    const txMes = transacoesParaMes(transacoes, currentMonth);
+
     // Obtém receitas do mês atual.
-    const receitaMensal = transacoes
-      .filter(transaction => 
-        transaction.type === 'income' && 
-        transaction.date && transaction.date.startsWith(currentMonth)
-      )
+    const receitaMensal = txMes
+      .filter(transaction => transaction.type === 'income')
       .reduce((total, transaction) => total + transaction.amount, 0);
 
     // Obtém despesas do mês atual.
-    const despesasMensais = transacoes
-      .filter(transaction => 
-        transaction.type === 'expense' && 
-        transaction.date && transaction.date.startsWith(currentMonth)
-      )
+    const despesasMensais = txMes
+      .filter(transaction => transaction.type === 'expense')
       .reduce((total, transaction) => total + transaction.amount, 0);
 
     return {
