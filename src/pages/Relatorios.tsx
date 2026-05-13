@@ -93,32 +93,28 @@ const Relatorios = () => {
 
   return (
     <div>
-      <div className="flex justify-between items-center mb-6">
-        <h1 className="text-2xl font-bold">Relatórios</h1>
-        <div className="flex items-center gap-4">
+      <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center mb-6 gap-3">
+        <h1 className="text-xl sm:text-2xl font-bold">Relatórios</h1>
+        <div className="flex items-center gap-2 flex-wrap">
           <Button
             variant="outline"
+            size="sm"
             onClick={handleExportarPDF}
             className="flex items-center gap-2"
           >
             <Printer className="w-4 h-4" />
-            Exportar PDF
+            <span className="hidden sm:inline">Exportar PDF</span>
+            <span className="sm:hidden">PDF</span>
           </Button>
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={() => navegarMes('prev')}
-          >
-            <ChevronLeft className="w-4 h-4" />
-          </Button>
-          <span className="font-medium capitalize min-w-32 text-center">{mesAno}</span>
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={() => navegarMes('next')}
-          >
-            <ChevronRight className="w-4 h-4" />
-          </Button>
+          <div className="flex items-center gap-1">
+            <Button variant="ghost" size="icon" onClick={() => navegarMes('prev')}>
+              <ChevronLeft className="w-4 h-4" />
+            </Button>
+            <span className="font-medium capitalize min-w-28 sm:min-w-32 text-center text-sm sm:text-base">{mesAno}</span>
+            <Button variant="ghost" size="icon" onClick={() => navegarMes('next')}>
+              <ChevronRight className="w-4 h-4" />
+            </Button>
+          </div>
         </div>
       </div>
 

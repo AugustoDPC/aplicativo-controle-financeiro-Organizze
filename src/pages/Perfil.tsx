@@ -238,15 +238,15 @@ export default function Perfil() {
           <p className="text-gray-600 dark:text-gray-400">Gerencie suas informações pessoais</p>
         </div>
 
-        <div className="max-w-2xl">
+        <div className="w-full max-w-2xl">
           <GerenciadorCategorias />
         </div>
 
-        <div className="max-w-2xl">
+        <div className="w-full max-w-2xl">
           <GerenciadorBackup />
         </div>
 
-        <Card className="max-w-2xl">
+        <Card className="w-full max-w-2xl">
           <CardHeader>
             <CardTitle>Informações Pessoais</CardTitle>
           </CardHeader>

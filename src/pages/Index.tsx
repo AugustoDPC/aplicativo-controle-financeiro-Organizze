@@ -58,31 +58,31 @@ const Index = () => {
   return (
     <DashboardLayout>
       <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-        <div className="flex justify-between items-center mb-6">
-          <TabsList className="grid w-auto grid-cols-4">
-            <TabsTrigger value="inicio" className="flex items-center gap-2">
-              <PlusCircle className="w-4 h-4" />
-              Início
+        <div className="flex justify-between items-center mb-6 gap-2">
+          <TabsList className="grid w-full sm:w-auto grid-cols-4">
+            <TabsTrigger value="inicio" className="flex items-center gap-1 px-2 sm:gap-2 sm:px-3">
+              <PlusCircle className="w-4 h-4 flex-shrink-0" />
+              <span className="hidden sm:inline text-xs sm:text-sm">Início</span>
             </TabsTrigger>
-            <TabsTrigger value="transacoes" className="flex items-center gap-2">
-              <List className="w-4 h-4" />
-              Lançamentos
+            <TabsTrigger value="transacoes" className="flex items-center gap-1 px-2 sm:gap-2 sm:px-3">
+              <List className="w-4 h-4 flex-shrink-0" />
+              <span className="hidden sm:inline text-xs sm:text-sm">Lançamentos</span>
             </TabsTrigger>
-            <TabsTrigger value="metas" className="flex items-center gap-2">
-              <Target className="w-4 h-4" />
-              Metas
+            <TabsTrigger value="metas" className="flex items-center gap-1 px-2 sm:gap-2 sm:px-3 relative">
+              <Target className="w-4 h-4 flex-shrink-0" />
+              <span className="hidden sm:inline text-xs sm:text-sm">Metas</span>
               {metasCriticas > 0 && (
-                <span className="bg-red-500 text-white text-xs rounded-full w-4 h-4 flex items-center justify-center leading-none">
+                <span className="bg-red-500 text-white text-[9px] rounded-full w-3.5 h-3.5 flex items-center justify-center leading-none flex-shrink-0">
                   {metasCriticas}
                 </span>
               )}
             </TabsTrigger>
-            <TabsTrigger value="relatorios" className="flex items-center gap-2">
-              <BarChart3 className="w-4 h-4" />
-              Relatórios
+            <TabsTrigger value="relatorios" className="flex items-center gap-1 px-2 sm:gap-2 sm:px-3">
+              <BarChart3 className="w-4 h-4 flex-shrink-0" />
+              <span className="hidden sm:inline text-xs sm:text-sm">Relatórios</span>
             </TabsTrigger>
           </TabsList>
-          
+
           {!isMobile && (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
@@ -125,14 +125,14 @@ const Index = () => {
         </TabsContent>
 
         <TabsContent value="transacoes">
-          <div className="flex justify-between items-center mb-6">
+          <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center mb-6 gap-3">
             <div>
-              <h1 className="text-2xl font-bold mb-2">Lançamentos</h1>
-              <div className="flex items-center gap-4">
+              <h1 className="text-xl sm:text-2xl font-bold mb-2">Lançamentos</h1>
+              <div className="flex items-center gap-2">
                 <Button variant="ghost" size="icon" onClick={() => navigateMonth('prev')}>
                   <ChevronLeft className="w-4 h-4" />
                 </Button>
-                <span className="font-medium capitalize min-w-32 text-center">{monthYear}</span>
+                <span className="font-medium capitalize min-w-28 sm:min-w-32 text-center text-sm sm:text-base">{monthYear}</span>
                 <Button variant="ghost" size="icon" onClick={() => navigateMonth('next')}>
                   <ChevronRight className="w-4 h-4" />
                 </Button>
@@ -141,13 +141,15 @@ const Index = () => {
             <Button
               variant="outline"
               size="sm"
+              className="self-start sm:self-auto"
               onClick={() => {
                 const filtradas = transacoesParaMes(transacoes, currentMonth);
                 exportarTransacoesCSV(filtradas, contas, categorias, `lancamentos-${currentMonth}.csv`);
               }}
             >
               <Download className="w-4 h-4 mr-2" />
-              Exportar CSV
+              <span className="hidden sm:inline">Exportar CSV</span>
+              <span className="sm:hidden">CSV</span>
             </Button>
           </div>
 
@@ -182,7 +184,7 @@ const Index = () => {
         </TabsContent>
       </Tabs>
 
-      {isMobile && activeTab === "inicio" && (
+      {isMobile && (activeTab === "inicio" || activeTab === "transacoes") && (
         <div className="fixed bottom-24 right-5 flex flex-col gap-2">
           <Button
             onClick={() => setIsAddInstallmentOpen(true)}
