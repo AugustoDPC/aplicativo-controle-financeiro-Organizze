@@ -217,6 +217,8 @@ export const FinancasProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       setCategorias(categoriasAtuais);
       setResumo(resumoAtual);
       setMetas(calcularProgresso(metasRaw, txAtuais, resumoAtual.totalReceitas, resumoAtual.totalDespesas));
+    } catch (error) {
+      console.error("Erro ao carregar dados:", error);
     } finally {
       setIsLoading(false);
     }
