@@ -12,6 +12,7 @@ type TransacaoRow = {
   account_id: string;
   type: string;
   is_recurring: boolean | null;
+  recurring_end_date: string | null;
   installment_total: number | null;
   installment_current: number | null;
   installment_original_amount: number | null;
@@ -27,6 +28,7 @@ const rowToTransaction = (row: TransacaoRow): Transaction => ({
   accountId: row.account_id,
   type: row.type as "income" | "expense",
   isRecurring: row.is_recurring ?? undefined,
+  recurringEndDate: row.recurring_end_date ?? undefined,
   installments:
     row.installment_id != null
       ? {
@@ -65,6 +67,7 @@ export const addTransacao = async (
       account_id: tx.accountId,
       type: tx.type,
       is_recurring: tx.isRecurring ?? null,
+      recurring_end_date: tx.recurringEndDate ?? null,
       installment_total: tx.installments?.total ?? null,
       installment_current: tx.installments?.current ?? null,
       installment_original_amount: tx.installments?.originalAmount ?? null,
@@ -136,6 +139,7 @@ export const updateTransacao = async (
       account_id: tx.accountId,
       type: tx.type,
       is_recurring: tx.isRecurring ?? null,
+      recurring_end_date: tx.recurringEndDate ?? null,
       installment_total: tx.installments?.total ?? null,
       installment_current: tx.installments?.current ?? null,
       installment_original_amount: tx.installments?.originalAmount ?? null,

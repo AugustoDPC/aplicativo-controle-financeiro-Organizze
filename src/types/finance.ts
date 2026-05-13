@@ -26,6 +26,14 @@ export interface Transacao {
   accountId: string;
   type: 'income' | 'expense';
   isRecurring?: boolean;
+  /** Último mês (YYYY-MM) em que a recorrência deve aparecer. Null = para sempre. */
+  recurringEndDate?: string;
+  /**
+   * Apenas em cópias virtuais geradas por transacoesParaMes().
+   * Guarda a data real do banco para que o formulário de edição salve
+   * o registro correto, sem sobrescrever a data original com a data projetada.
+   */
+  originalDate?: string;
   installments?: {
     total: number;
     current: number;

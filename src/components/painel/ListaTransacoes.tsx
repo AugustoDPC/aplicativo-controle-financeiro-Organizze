@@ -3,6 +3,7 @@ import { useFinancas } from "@/contexts/FinancasContext";
 import { Transaction } from "@/types/finance";
 import { useState } from "react";
 import { ItemTransacaoDeslizavel } from "./ItemTransacaoDeslizavel";
+import { transacoesParaMes } from "@/utils/recorrentes";
 
 interface ListaTransacoesProps {
   searchTerm?: string;
@@ -21,14 +22,10 @@ export const ListaTransacoes = ({
   const [editingTransaction, setEditingTransaction] = useState<Transaction | null>(null);
 
   // Filtra transações.
-  let transacoesFiltradas = transacoes;
-
-  // Filtra por mês quando informado.
-  if (currentMonth) {
-    transacoesFiltradas = transacoesFiltradas.filter(t =>
-      t.date.startsWith(currentMonth)
-    );
-  }
+  // Quando há mês selecionado usa transacoesParaMes para incluir recorrentes.
+  let transacoesFiltradas = currentMonth
+    ? transacoesParaMes(transacoes, currentMonth)
+    : transacoes;
 
   // Filtra por busca (descrição ou nome da conta).
   if (searchTerm) {

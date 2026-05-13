@@ -25,6 +25,7 @@ import {
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import Relatorios from "./Relatorios";
 import { PainelMetas } from "@/components/metas/PainelMetas";
+import { transacoesParaMes } from "@/utils/recorrentes";
 
 const Index = () => {
   const [isAddTransactionOpen, setIsAddTransactionOpen] = useState(false);
@@ -141,7 +142,7 @@ const Index = () => {
               variant="outline"
               size="sm"
               onClick={() => {
-                const filtradas = transacoes.filter((t) => t.date.startsWith(currentMonth));
+                const filtradas = transacoesParaMes(transacoes, currentMonth);
                 exportarTransacoesCSV(filtradas, contas, categorias, `lancamentos-${currentMonth}.csv`);
               }}
             >
