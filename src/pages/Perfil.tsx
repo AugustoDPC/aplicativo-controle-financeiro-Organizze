@@ -20,51 +20,86 @@ import {
 import { Camera, LogOut, Trash2, ZoomIn, ZoomOut } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/contexts/AuthContext";
+import { getPerfil, savePerfil } from "@/services/supabase/perfilSupabase";
 
 interface PerfilUsuario {
   name: string;
   avatar: string;
 }
 
-const EDITOR_SIZE = 192; // px — tamanho do círculo do editor (w-48)
+const EDITOR_SIZE = 192; // px — largura/altura do círculo editor (w-48)
 
 export default function Perfil() {
-  const [perfil, setPerfil] = useState<PerfilUsuario>({ name: "", avatar: "" });
-  const [isEditing, setIsEditing] = useState(false);
+  const [perfil, setPerfil]               = useState<PerfilUsuario>({ name: "", avatar: "" });
+  const [perfilOriginal, setPerfilOriginal] = useState<PerfilUsuario>({ name: "", avatar: "" });
+  const [isEditing, setIsEditing]         = useState(false);
+  const [salvando, setSalvando]           = useState(false);
   const [deletandoConta, setDeletandoConta] = useState(false);
 
-  // Estado do editor de foto
+  // Editor de foto
   const [avatarOriginal, setAvatarOriginal] = useState("");
-  const [editandoFoto, setEditandoFoto] = useState(false);
-  const [posicaoFoto, setPosicaoFoto] = useState({ x: 50, y: 50 });
-  const [zoomFoto, setZoomFoto] = useState(1.5);
-  const [isDragging, setIsDragging] = useState(false);
-  const [dragStart, setDragStart] = useState({ x: 0, y: 0 });
+  const [editandoFoto, setEditandoFoto]     = useState(false);
+  const [posicaoFoto, setPosicaoFoto]       = useState({ x: 50, y: 50 });
+  const [zoomFoto, setZoomFoto]             = useState(1.5);
+  const [isDragging, setIsDragging]         = useState(false);
+  const [dragStart, setDragStart]           = useState({ x: 0, y: 0 });
   const editorRef = useRef<HTMLDivElement>(null);
 
   const { toast } = useToast();
-  const { signOut, deleteAccount } = useAuth();
+  const { user, signOut, deleteAccount } = useAuth();
 
+  // ── Carregar perfil do banco ──────────────────────────────────────────────
   useEffect(() => {
-    const perfilSalvo = localStorage.getItem("userProfile");
-    if (perfilSalvo) {
-      setPerfil(JSON.parse(perfilSalvo));
-    }
-  }, []);
+    if (!user?.id) return;
 
-  const salvarPerfil = () => {
-    localStorage.setItem("userProfile", JSON.stringify(perfil));
-    setIsEditing(false);
-    window.dispatchEvent(new CustomEvent("profileUpdated", { detail: perfil }));
-    toast({ title: "Perfil atualizado", description: "Suas informações foram salvas com sucesso!" });
+    getPerfil(user.id)
+      .then((dados) => {
+        setPerfil(dados);
+        setPerfilOriginal(dados);
+        // Sincroniza sidebar via localStorage
+        localStorage.setItem("userProfile", JSON.stringify(dados));
+        window.dispatchEvent(new CustomEvent("profileUpdated", { detail: dados }));
+      })
+      .catch(() => {
+        // Fallback: tenta localStorage se banco falhar
+        const salvo = localStorage.getItem("userProfile");
+        if (salvo) {
+          const dados = JSON.parse(salvo);
+          setPerfil(dados);
+          setPerfilOriginal(dados);
+        }
+      });
+  }, [user?.id]);
+
+  // ── Salvar perfil no banco ────────────────────────────────────────────────
+  const salvarPerfil = async () => {
+    if (!user?.id) return;
+    setSalvando(true);
+    try {
+      await savePerfil(user.id, perfil.name, perfil.avatar);
+      setPerfilOriginal(perfil);
+      // Sincroniza sidebar
+      localStorage.setItem("userProfile", JSON.stringify(perfil));
+      window.dispatchEvent(new CustomEvent("profileUpdated", { detail: perfil }));
+      setIsEditing(false);
+      toast({ title: "Perfil atualizado", description: "Suas informações foram salvas com sucesso!" });
+    } catch {
+      toast({
+        title: "Erro ao salvar",
+        description: "Não foi possível salvar o perfil. Tente novamente.",
+        variant: "destructive",
+      });
+    } finally {
+      setSalvando(false);
+    }
   };
 
   const cancelarEdicao = () => {
-    const perfilSalvo = localStorage.getItem("userProfile");
-    if (perfilSalvo) setPerfil(JSON.parse(perfilSalvo));
+    setPerfil(perfilOriginal);
     setIsEditing(false);
   };
 
+  // ── Upload de imagem → abre editor ───────────────────────────────────────
   const enviarImagem = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (file) {
@@ -81,7 +116,7 @@ export default function Perfil() {
     event.target.value = "";
   };
 
-  // ── Handlers do editor de foto (mouse) ──────────────────────────────────────
+  // ── Drag (mouse) ─────────────────────────────────────────────────────────
   const handleMouseDown = (e: React.MouseEvent) => {
     e.preventDefault();
     setIsDragging(true);
@@ -106,64 +141,57 @@ export default function Perfil() {
     setZoomFoto((prev) => Math.max(1, Math.min(4, prev - e.deltaY * 0.002)));
   };
 
-  // ── Handlers do editor de foto (touch/mobile) ────────────────────────────────
+  // ── Drag (touch / mobile) ─────────────────────────────────────────────────
   const handleTouchStart = (e: React.TouchEvent) => {
-    const touch = e.touches[0];
+    const t = e.touches[0];
     setIsDragging(true);
-    setDragStart({ x: touch.clientX, y: touch.clientY });
+    setDragStart({ x: t.clientX, y: t.clientY });
   };
 
   const handleTouchMove = (e: React.TouchEvent) => {
     if (!isDragging) return;
-    const touch = e.touches[0];
-    const dx = touch.clientX - dragStart.x;
-    const dy = touch.clientY - dragStart.y;
+    const t = e.touches[0];
+    const dx = t.clientX - dragStart.x;
+    const dy = t.clientY - dragStart.y;
     setPosicaoFoto((prev) => ({
       x: Math.max(0, Math.min(100, prev.x + (dx / EDITOR_SIZE) * 100)),
       y: Math.max(0, Math.min(100, prev.y + (dy / EDITOR_SIZE) * 100)),
     }));
-    setDragStart({ x: touch.clientX, y: touch.clientY });
+    setDragStart({ x: t.clientX, y: t.clientY });
   };
 
-  // ── Confirmar foto: recorta a área visível usando canvas ─────────────────────
+  // ── Confirmar foto: recorta visível via canvas ────────────────────────────
   const confirmarFoto = () => {
     const canvas = document.createElement("canvas");
     const OUTPUT = 400;
-    canvas.width = OUTPUT;
+    canvas.width  = OUTPUT;
     canvas.height = OUTPUT;
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
     const img = new Image();
     img.onload = () => {
-      const imgDisplayW = zoomFoto * EDITOR_SIZE;
-      const imgDisplayH = zoomFoto * EDITOR_SIZE;
-      const imgLeft = (posicaoFoto.x / 100) * EDITOR_SIZE - imgDisplayW / 2;
-      const imgTop  = (posicaoFoto.y / 100) * EDITOR_SIZE - imgDisplayH / 2;
+      const imgW   = zoomFoto * EDITOR_SIZE;
+      const imgH   = zoomFoto * EDITOR_SIZE;
+      const imgL   = (posicaoFoto.x / 100) * EDITOR_SIZE - imgW / 2;
+      const imgT   = (posicaoFoto.y / 100) * EDITOR_SIZE - imgH / 2;
 
-      // Área visível no espaço do container
-      const visX = Math.max(0, -imgLeft);
-      const visY = Math.max(0, -imgTop);
-      const visW = Math.min(EDITOR_SIZE, imgLeft + imgDisplayW) - Math.max(0, imgLeft);
-      const visH = Math.min(EDITOR_SIZE, imgTop  + imgDisplayH) - Math.max(0, imgTop);
+      const visX = Math.max(0, -imgL);
+      const visY = Math.max(0, -imgT);
+      const visW = Math.min(EDITOR_SIZE, imgL + imgW) - Math.max(0, imgL);
+      const visH = Math.min(EDITOR_SIZE, imgT + imgH) - Math.max(0, imgT);
 
-      // Converter para coordenadas da imagem original
-      const scaleX = img.naturalWidth  / imgDisplayW;
-      const scaleY = img.naturalHeight / imgDisplayH;
+      const scaleX = img.naturalWidth  / imgW;
+      const scaleY = img.naturalHeight / imgH;
 
-      const srcX = visX * scaleX;
-      const srcY = visY * scaleY;
-      const srcW = visW * scaleX;
-      const srcH = visH * scaleY;
-
-      // Destino no canvas de saída
       const scale = OUTPUT / EDITOR_SIZE;
-      const dstX = Math.max(0, imgLeft) * scale;
-      const dstY = Math.max(0, imgTop)  * scale;
-      const dstW = visW * scale;
-      const dstH = visH * scale;
-
-      ctx.drawImage(img, srcX, srcY, srcW, srcH, dstX, dstY, dstW, dstH);
+      ctx.drawImage(
+        img,
+        visX * scaleX,              visY * scaleY,
+        visW * scaleX,              visH * scaleY,
+        Math.max(0, imgL) * scale,  Math.max(0, imgT) * scale,
+        visW * scale,               visH * scale,
+      );
 
       const cropped = canvas.toDataURL("image/jpeg", 0.92);
       setPerfil((prev) => ({ ...prev, avatar: cropped }));
@@ -178,6 +206,12 @@ export default function Perfil() {
     setAvatarOriginal("");
   };
 
+  // ── Logout com confirmação ────────────────────────────────────────────────
+  const handleSignOut = () => {
+    signOut();
+  };
+
+  // ── Excluir conta ─────────────────────────────────────────────────────────
   const handleDeleteAccount = async () => {
     setDeletandoConta(true);
     const { error } = await deleteAccount();
@@ -228,11 +262,7 @@ export default function Perfil() {
                 <div
                   ref={editorRef}
                   className="relative rounded-full overflow-hidden border-2 border-primary select-none"
-                  style={{
-                    width: EDITOR_SIZE,
-                    height: EDITOR_SIZE,
-                    cursor: isDragging ? "grabbing" : "grab",
-                  }}
+                  style={{ width: EDITOR_SIZE, height: EDITOR_SIZE, cursor: isDragging ? "grabbing" : "grab" }}
                   onMouseDown={handleMouseDown}
                   onMouseMove={handleMouseMove}
                   onMouseUp={handleMouseUp}
@@ -259,14 +289,10 @@ export default function Perfil() {
                   />
                 </div>
 
-                {/* Controle de zoom */}
                 <div className="flex items-center gap-3 w-full max-w-xs">
                   <ZoomOut className="w-4 h-4 text-gray-500 flex-shrink-0" />
                   <input
-                    type="range"
-                    min="1"
-                    max="4"
-                    step="0.05"
+                    type="range" min="1" max="4" step="0.05"
                     value={zoomFoto}
                     onChange={(e) => setZoomFoto(Number(e.target.value))}
                     className="flex-1 accent-primary"
@@ -279,17 +305,14 @@ export default function Perfil() {
                   <Button size="sm" variant="outline" onClick={cancelarFoto}>Cancelar</Button>
                 </div>
               </div>
+
             ) : (
               /* ── Avatar normal ── */
               <div className="flex items-center space-x-4">
                 <div className="relative">
                   <div className="w-20 h-20 rounded-full overflow-hidden bg-muted flex items-center justify-center">
                     {perfil.avatar ? (
-                      <img
-                        src={perfil.avatar}
-                        alt={perfil.name}
-                        className="w-full h-full object-cover"
-                      />
+                      <img src={perfil.avatar} alt={perfil.name} className="w-full h-full object-cover" />
                     ) : (
                       <span className="text-lg font-medium text-muted-foreground">
                         {getInitials(perfil.name)}
@@ -300,12 +323,7 @@ export default function Perfil() {
                   {isEditing && (
                     <label className="absolute -bottom-2 -right-2 bg-primary text-primary-foreground rounded-full p-2 cursor-pointer hover:bg-primary/90 transition-colors">
                       <Camera className="w-4 h-4" />
-                      <input
-                        type="file"
-                        accept="image/*"
-                        onChange={enviarImagem}
-                        className="hidden"
-                      />
+                      <input type="file" accept="image/*" onChange={enviarImagem} className="hidden" />
                     </label>
                   )}
                 </div>
@@ -332,13 +350,17 @@ export default function Perfil() {
               </div>
             )}
 
-            {/* ── Botões de ação ── */}
+            {/* ── Botões salvar / cancelar / editar ── */}
             {!editandoFoto && (
               <div className="flex gap-2">
                 {isEditing ? (
                   <>
-                    <Button onClick={salvarPerfil}>Salvar</Button>
-                    <Button variant="outline" onClick={cancelarEdicao}>Cancelar</Button>
+                    <Button onClick={salvarPerfil} disabled={salvando}>
+                      {salvando ? "Salvando..." : "Salvar"}
+                    </Button>
+                    <Button variant="outline" onClick={cancelarEdicao} disabled={salvando}>
+                      Cancelar
+                    </Button>
                   </>
                 ) : (
                   <Button onClick={() => setIsEditing(true)}>Editar Perfil</Button>
@@ -371,7 +393,9 @@ export default function Perfil() {
                   </AlertDialogHeader>
                   <AlertDialogFooter>
                     <AlertDialogCancel>Cancelar</AlertDialogCancel>
-                    <AlertDialogAction onClick={signOut}>Sair</AlertDialogAction>
+                    <AlertDialogAction onClick={handleSignOut}>
+                      Confirmar saída
+                    </AlertDialogAction>
                   </AlertDialogFooter>
                 </AlertDialogContent>
               </AlertDialog>
