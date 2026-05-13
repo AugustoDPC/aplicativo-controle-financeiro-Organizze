@@ -16,8 +16,10 @@ create policy "contas: acesso do proprio usuario"
   using (auth.uid() = user_id);
 
 -- Tabela de categorias
+-- Nota: id é text (não uuid) para suportar IDs semânticos das categorias padrão
+-- como "education", "food", "health", etc.
 create table if not exists public.categorias (
-  id uuid primary key default gen_random_uuid(),
+  id text primary key,
   user_id uuid not null references auth.users(id) on delete cascade,
   name text not null,
   color text not null,
