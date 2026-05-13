@@ -145,22 +145,18 @@ export default function Perfil() {
               </div>
             </div>
 
-            {/* Seção de nome */}
-            <div className="space-y-2">
-              <Label htmlFor="name">Nome completo</Label>
-              {isEditing ? (
+            {/* Seção de nome — visível apenas no modo edição */}
+            {isEditing && (
+              <div className="space-y-2">
+                <Label htmlFor="name">Nome completo</Label>
                 <Input
                   id="name"
                   value={perfil.name}
                   onChange={(e) => setPerfil(prev => ({ ...prev, name: e.target.value }))}
                   placeholder="Digite seu nome completo"
                 />
-              ) : (
-                <div className="p-3 bg-gray-50 rounded-md">
-                  {perfil.name}
-                </div>
-              )}
-            </div>
+              </div>
+            )}
 
             {/* Botões de ação */}
             <div className="flex gap-2">
