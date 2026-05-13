@@ -7,59 +7,50 @@ import { transacoesParaMes } from "@/utils/recorrentes";
 interface ResumoSaldoProps {
   selectedAccount: string;
   currentMonth: string;
+  searchTerm?: string;
+  selectedCategory?: string;
 }
 
-export const ResumoSaldo = ({ selectedAccount, currentMonth }: ResumoSaldoProps) => {
+export const ResumoSaldo = ({ selectedAccount, currentMonth, searchTerm = "", selectedCategory = "all" }: ResumoSaldoProps) => {
   const { contas, transacoes } = useFinancas();
 
   const getBalanceInfo = () => {
-    // Inclui recorrentes projetadas para o mês selecionado.
-    const monthTransactions = transacoesParaMes(transacoes, currentMonth);
+    let txs = transacoesParaMes(transacoes, currentMonth);
 
-    if (selectedAccount === "all") {
-      // Filtrar transações de todas as contas para o mês selecionado
-      const monthExpenses = monthTransactions
-        .filter(t => t.type === 'expense')
-        .reduce((sum, t) => sum + t.amount, 0);
-      
-      const monthIncome = monthTransactions
-        .filter(t => t.type === 'income')
-        .reduce((sum, t) => sum + t.amount, 0);
-      
-      const monthBalance = monthIncome - monthExpenses;
-      
-      return {
-        income: monthIncome,
-        expenses: monthExpenses,
-        balance: monthBalance,
-        accountName: "Saldo geral"
-      };
-    } else {
-      // Filtrar transações da conta específica para o mês selecionado
-      const accountMonthTransactions = monthTransactions.filter(t => 
-        t.accountId === selectedAccount
-      );
-      
-      const monthExpenses = accountMonthTransactions
-        .filter(t => t.type === 'expense')
-        .reduce((sum, t) => sum + t.amount, 0);
-      
-      const monthIncome = accountMonthTransactions
-        .filter(t => t.type === 'income')
-        .reduce((sum, t) => sum + t.amount, 0);
-      
-      const monthBalance = monthIncome - monthExpenses;
-      
-      const account = contas.find(a => a.id === selectedAccount);
-      const accountName = account ? account.name : "Conta não encontrada";
-      
-      return {
-        income: monthIncome,
-        expenses: monthExpenses,
-        balance: monthBalance,
-        accountName
-      };
+    // Aplica os mesmos filtros de ListaTransacoes
+    if (searchTerm) {
+      const termo = searchTerm.toLowerCase();
+      txs = txs.filter(t => {
+        const conta = contas.find(a => a.id === t.accountId);
+        return (
+          t.description.toLowerCase().includes(termo) ||
+          (conta ? conta.name.toLowerCase().includes(termo) : false)
+        );
+      });
     }
+
+    if (selectedAccount !== "all") {
+      txs = txs.filter(t => t.accountId === selectedAccount);
+    }
+
+    if (selectedCategory !== "all") {
+      txs = txs.filter(t => t.categoryId === selectedCategory);
+    }
+
+    const income   = txs.filter(t => t.type === "income").reduce((s, t) => s + t.amount, 0);
+    const expenses = txs.filter(t => t.type === "expense").reduce((s, t) => s + t.amount, 0);
+    const balance  = income - expenses;
+
+    let label = "Saldo geral";
+    if (selectedAccount !== "all") {
+      const account = contas.find(a => a.id === selectedAccount);
+      label = account ? account.name : "Conta não encontrada";
+    }
+    if (selectedCategory !== "all" || searchTerm) {
+      label = "Resultado dos filtros";
+    }
+
+    return { income, expenses, balance, accountName: label };
   };
 
   const { income, expenses, balance, accountName } = getBalanceInfo();
@@ -67,24 +58,19 @@ export const ResumoSaldo = ({ selectedAccount, currentMonth }: ResumoSaldoProps)
   return (
     <Card className="p-4 mt-6">
       <div className="space-y-4">
-        <div>
-          <p className="text-sm text-gray-600 mb-3">{accountName} - Resumo do mês</p>
-        </div>
-        
+        <p className="text-sm text-gray-600">{accountName} — Resumo do mês</p>
         <div className="grid grid-cols-3 gap-4 text-center">
           <div>
             <p className="text-sm text-gray-600">Receitas</p>
             <p className="font-bold text-lg text-green-600">{formatCurrency(income)}</p>
           </div>
-          
           <div>
             <p className="text-sm text-gray-600">Despesas</p>
             <p className="font-bold text-lg text-red-600">{formatCurrency(expenses)}</p>
           </div>
-          
           <div>
             <p className="text-sm text-gray-600">Saldo</p>
-            <p className={`font-bold text-lg ${balance >= 0 ? 'text-blue-600' : 'text-red-600'}`}>
+            <p className={`font-bold text-lg ${balance >= 0 ? "text-blue-600" : "text-red-600"}`}>
               {formatCurrency(balance)}
             </p>
           </div>

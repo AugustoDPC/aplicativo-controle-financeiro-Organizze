@@ -1,85 +1,59 @@
 
 import { useFinancas } from "@/contexts/FinancasContext";
-import { CategoryType, Transaction } from "@/types/finance";
+import { Transaction } from "@/types/finance";
 import { formatCurrency } from "@/utils/formatters";
-import { getCategoryById } from "@/services/storageService";
 import {
-  ArrowDownCircle,
-  ArrowUpCircle,
-  GraduationCap,
-  Heart,
-  Car,
-  Music,
-  Utensils,
-  Briefcase,
-  DogIcon,
-  Tag,
-  TrendingUp,
-  CreditCard,
-  Receipt,
+  ArrowDownCircle, ArrowUpCircle, Receipt, CreditCard, RefreshCw,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { transacoesParaMes } from "@/utils/recorrentes";
 
 interface TransacoesRecentesProps {
   onViewAll?: () => void;
 }
 
 export const TransacoesRecentes = ({ onViewAll }: TransacoesRecentesProps) => {
-  const { transacoes } = useFinancas();
-  
-  // Agrupa transações parceladas por installmentId.
-  const transacoesAgrupadas = transacoes.reduce((acc, transaction) => {
-    if (transaction.installments && transaction.installments.installmentId) {
-      const installmentId = transaction.installments.installmentId;
-      if (!acc[installmentId]) {
-        acc[installmentId] = {
-          ...transaction,
-          amount: transaction.installments.originalAmount,
-          description: `${transaction.description} ${transaction.installments.current}/${transaction.installments.total}`,
-          isGrouped: true
-        };
-      }
-    } else {
-      acc[transaction.id] = transaction;
-    }
-    return acc;
-  }, {} as Record<string, Transaction & { isGrouped?: boolean }>);
-  
-  // Ordena transações por data (mais recentes primeiro).
-  const transacoesOrdenadas = Object.values(transacoesAgrupadas)
+  const { transacoes, categorias } = useFinancas();
+
+  const mesAtual = new Date().toISOString().substring(0, 7);
+  const txMesAtual = transacoesParaMes(transacoes, mesAtual);
+
+  // Transações não-recorrentes de meses anteriores
+  const txPassadas = transacoes.filter(
+    tx => !tx.isRecurring && tx.date.substring(0, 7) < mesAtual
+  );
+
+  // Combina: transações do mês atual + passadas; deduplicadas por id
+  const seen = new Set<string>();
+  const recentes: Transaction[] = [...txMesAtual, ...txPassadas]
+    .filter(tx => {
+      if (seen.has(tx.id)) return false;
+      seen.add(tx.id);
+      return true;
+    })
     .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
-    .slice(0, 5); // Mantém apenas as 5 mais recentes.
-    
-  const getCategoryIcon = (categoryId: CategoryType) => {
-    switch (categoryId) {
-      case "education":
-        return <GraduationCap className="w-5 h-5" />;
-      case "food":
-        return <Utensils className="w-5 h-5" />;
-      case "health":
-        return <Heart className="w-5 h-5" />;
-      case "transport":
-        return <Car className="w-5 h-5" />;
-      case "leisure":
-        return <Music className="w-5 h-5" />;
-      case "investment":
-        return <TrendingUp className="w-5 h-5" />;
-      case "pets":
-        return <DogIcon className="w-5 h-5" />;
-      default:
-        return <Tag className="w-5 h-5" />;
-    }
-  };
-  
-  const formatDate = (dateStr: string) => {
-    const date = new Date(dateStr);
-    return new Intl.DateTimeFormat('pt-BR', { 
-      day: '2-digit', 
-      month: '2-digit' 
-    }).format(date);
+    .slice(0, 5);
+
+  const formatDate = (dateStr: string) =>
+    new Date(dateStr + (dateStr.length === 10 ? "T00:00:00" : "")).toLocaleDateString("pt-BR", {
+      day: "2-digit", month: "2-digit",
+    });
+
+  const getCategoryColor = (categoryId: string) =>
+    categorias.find(c => c.id === categoryId)?.color ?? "#94a3b8";
+
+  const getCategoryName = (categoryId: string) =>
+    categorias.find(c => c.id === categoryId)?.name ?? "Outros";
+
+  const getIcon = (tx: Transaction) => {
+    if (tx.installments) return <CreditCard className="w-5 h-5" />;
+    if (tx.isRecurring) return <RefreshCw className="w-5 h-5" />;
+    return tx.type === "income"
+      ? <ArrowUpCircle className="w-5 h-5" />
+      : <ArrowDownCircle className="w-5 h-5" />;
   };
 
-  if (transacoesOrdenadas.length === 0) {
+  if (recentes.length === 0) {
     return (
       <div className="bg-white dark:bg-gray-800 rounded-lg shadow-md p-4">
         <h2 className="font-semibold mb-4 dark:text-gray-100">Transações recentes</h2>
@@ -107,28 +81,34 @@ export const TransacoesRecentes = ({ onViewAll }: TransacoesRecentesProps) => {
     <div className="bg-white dark:bg-gray-800 rounded-lg shadow-md p-4">
       <h2 className="font-semibold mb-4 dark:text-gray-100">Transações recentes</h2>
       <div className="space-y-4">
-        {transacoesOrdenadas.map((transaction) => {
-          const category = getCategoryById(transaction.categoryId);
+        {recentes.map(tx => {
+          const color = getCategoryColor(tx.categoryId);
+          const catName = getCategoryName(tx.categoryId);
+          const installmentLabel = tx.installments
+            ? ` (${tx.installments.current}/${tx.installments.total})`
+            : "";
+          const recurringLabel = tx.isRecurring ? " (recorrente)" : "";
 
           return (
-            <div key={transaction.id} className="flex items-center justify-between">
+            <div key={`${tx.id}-${tx.date}`} className="flex items-center justify-between">
               <div className="flex items-center gap-3">
                 <div
-                  className="w-10 h-10 rounded-full flex items-center justify-center"
-                  style={{
-                    backgroundColor: category ? `${category.color}20` : '#e2e8f0',
-                    color: category ? category.color : '#94a3b8'
-                  }}
+                  className="w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0"
+                  style={{ backgroundColor: `${color}20`, color }}
                 >
-                  {transaction.isGrouped ? <CreditCard className="w-5 h-5" /> : getCategoryIcon(transaction.categoryId)}
+                  {getIcon(tx)}
                 </div>
                 <div>
-                  <p className="font-medium dark:text-gray-100">{transaction.description}</p>
-                  <p className="text-xs text-gray-500 dark:text-gray-400">{formatDate(transaction.date)}</p>
+                  <p className="font-medium dark:text-gray-100 text-sm">
+                    {tx.description}{installmentLabel}
+                  </p>
+                  <p className="text-xs text-gray-500 dark:text-gray-400">
+                    {catName} · {formatDate(tx.date)}{recurringLabel}
+                  </p>
                 </div>
               </div>
-              <div className={`font-medium ${transaction.type === 'income' ? 'text-green-500' : 'text-red-500'}`}>
-                {transaction.type === 'income' ? '+' : '-'} {formatCurrency(transaction.amount)}
+              <div className={`font-medium text-sm ${tx.type === "income" ? "text-green-500" : "text-red-500"}`}>
+                {tx.type === "income" ? "+" : "-"} {formatCurrency(tx.amount)}
               </div>
             </div>
           );
