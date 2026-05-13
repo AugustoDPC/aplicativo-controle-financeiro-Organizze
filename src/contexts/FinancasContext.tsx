@@ -9,9 +9,9 @@ import {
   Meta,
 } from "../types/finance";
 import { defaultCategories } from "../services/categoriasService";
-import { getContas, addConta, updateConta, deleteConta, atualizarSaldoConta } from "../services/supabase/contasSupabase";
+import { getContas, addConta, updateConta, deleteConta } from "../services/supabase/contasSupabase";
 import { getCategorias, addCategoria as addCategoriaSupabase, updateCategoria as updateCategoriaSupabase, deleteCategoria as deleteCategoriaSupabase } from "../services/supabase/categoriasSupabase";
-import { getTransacoes, addTransacao, addTransacaoParcelada, updateTransacao, deleteTransacao, deleteTransacaoParceladaGroup } from "../services/supabase/transacoesSupabase";
+import { getTransacoes, addTransacao, addTransacaoParcelada, updateTransacao, deleteTransacao, deleteTransacaoParceladaGroup, updateTransacaoParceladaGroup } from "../services/supabase/transacoesSupabase";
 import { getReceitas, addReceita, updateReceita, deleteReceita } from "../services/supabase/receitasSupabase";
 import { getMetas as getMetasSupabase, addMeta as addMetaSupabase, updateMeta as updateMetaSupabase, deleteMeta as deleteMetaSupabase } from "../services/supabase/metasSupabase";
 import { obterMesAno } from "@/utils/datas";
@@ -67,6 +67,12 @@ interface FinancasContextType {
   updateTransaction: (transaction: Transaction) => Promise<void>;
   deleteTransaction: (transactionId: string) => Promise<void>;
   deleteInstallmentGroup: (installmentId: string) => Promise<void>;
+  updateInstallmentGroup: (installmentId: string, data: {
+    description?: string;
+    amount?: number;
+    categoryId?: string;
+    accountId?: string;
+  }) => Promise<void>;
   addMonthlyIncome: (income: Omit<MonthlyIncome, "id">) => Promise<void>;
   updateMonthlyIncome: (income: MonthlyIncome) => Promise<void>;
   deleteMonthlyIncome: (incomeId: string) => Promise<void>;
@@ -188,6 +194,39 @@ export const FinancasProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     return { totalReceitas, totalDespesas, saldoDisponivel, despesasPorCategoria, expensesByCategory: despesasPorCategoria };
   };
 
+  const calcularSaldosDinamicos = (contasData: Account[], txData: Transaction[]): Account[] => {
+    const mesAtual = new Date().toISOString().substring(0, 7);
+
+    return contasData.map((conta) => {
+      let delta = 0;
+
+      for (const tx of txData) {
+        if (tx.accountId !== conta.id) continue;
+        const sign = tx.type === "income" ? 1 : -1;
+
+        if (tx.isRecurring) {
+          const startMonth = tx.date.substring(0, 7);
+          const endMonth = tx.recurringEndDate ?? mesAtual;
+          const effectiveEnd = endMonth < mesAtual ? endMonth : mesAtual;
+
+          if (startMonth <= mesAtual) {
+            const [sy, sm] = startMonth.split("-").map(Number);
+            const [ey, em] = effectiveEnd.split("-").map(Number);
+            const months = (ey - sy) * 12 + (em - sm) + 1;
+            delta += sign * tx.amount * Math.max(0, months);
+          }
+        } else {
+          const txMonth = tx.date.substring(0, 7);
+          if (txMonth <= mesAtual) {
+            delta += sign * tx.amount;
+          }
+        }
+      }
+
+      return { ...conta, balance: conta.balance + delta };
+    });
+  };
+
   const atualizarDados = async () => {
     if (!user?.id) return;
 
@@ -209,9 +248,10 @@ export const FinancasProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         .filter((r) => r.tipo === "expense")
         .reduce((s, r) => s + r.amount, 0);
 
-      const resumoAtual = calcularResumo(txAtuais, receitasAtuais, contasAtuais);
+      const contasComSaldo = calcularSaldosDinamicos(contasAtuais, txAtuais);
+      const resumoAtual = calcularResumo(txAtuais, receitasAtuais, contasComSaldo);
 
-      setContas(contasAtuais);
+      setContas(contasComSaldo);
       setTransacoes(txAtuais);
       setReceitasMensais(receitasAtuais);
       setTotalReceitaMensal(recIncome);
@@ -279,8 +319,6 @@ export const FinancasProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     if (!user?.id) return;
     try {
       await addTransacao(transaction, user.id);
-      const delta = transaction.type === "income" ? transaction.amount : -transaction.amount;
-      await atualizarSaldoConta(transaction.accountId, user.id, delta);
       await atualizarDados();
       notif.transacaoAdicionada();
     } catch (error) {
@@ -299,8 +337,6 @@ export const FinancasProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     if (!user?.id) return;
     try {
       await addTransacaoParcelada(data, user.id);
-      // Todas as parcelas são despesas; desconta o total do saldo
-      await atualizarSaldoConta(data.accountId, user.id, -data.totalAmount);
       await atualizarDados();
       notif.sucesso(
         "Despesa parcelada adicionada",
@@ -314,23 +350,7 @@ export const FinancasProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   const atualizarTransacao = async (transaction: Transaction) => {
     if (!user?.id) return;
     try {
-      const antiga = transacoes.find((t) => t.id === transaction.id);
       await updateTransacao(transaction, user.id);
-
-      if (antiga) {
-        // Reverte o efeito da transação antiga no saldo
-        const deltaAntigo = antiga.type === "income" ? -antiga.amount : antiga.amount;
-        // Aplica o efeito da transação nova
-        const deltaNovo = transaction.type === "income" ? transaction.amount : -transaction.amount;
-
-        if (antiga.accountId === transaction.accountId) {
-          await atualizarSaldoConta(transaction.accountId, user.id, deltaAntigo + deltaNovo);
-        } else {
-          await atualizarSaldoConta(antiga.accountId, user.id, deltaAntigo);
-          await atualizarSaldoConta(transaction.accountId, user.id, deltaNovo);
-        }
-      }
-
       await atualizarDados();
       notif.transacaoAtualizada();
     } catch (error) {
@@ -341,13 +361,7 @@ export const FinancasProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   const removerTransacao = async (transactionId: string) => {
     if (!user?.id) return;
     try {
-      const tx = transacoes.find((t) => t.id === transactionId);
       await deleteTransacao(transactionId, user.id);
-      if (tx) {
-        // Reverte o efeito da transação excluída no saldo
-        const delta = tx.type === "income" ? -tx.amount : tx.amount;
-        await atualizarSaldoConta(tx.accountId, user.id, delta);
-      }
       await atualizarDados();
       notif.transacaoRemovida();
     } catch (error) {
@@ -358,17 +372,28 @@ export const FinancasProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   const removerGrupoParcelas = async (installmentId: string) => {
     if (!user?.id) return;
     try {
-      const parcelas = transacoes.filter(
-        (t) => t.installments?.installmentId === installmentId,
-      );
       await deleteTransacaoParceladaGroup(installmentId, user.id);
-      if (parcelas.length > 0) {
-        // Parcelas são sempre despesas; reverte o total do saldo
-        const totalAmount = parcelas.reduce((sum, t) => sum + t.amount, 0);
-        await atualizarSaldoConta(parcelas[0].accountId, user.id, totalAmount);
-      }
       await atualizarDados();
       notif.sucesso("Parcelas removidas", "Todas as parcelas foram removidas com sucesso.");
+    } catch (error) {
+      notif.erroTransacao();
+    }
+  };
+
+  const atualizarGrupoParcelas = async (
+    installmentId: string,
+    data: { description?: string; amount?: number; categoryId?: string; accountId?: string },
+  ) => {
+    if (!user?.id) return;
+    try {
+      const fields: Record<string, unknown> = {};
+      if (data.description !== undefined) fields.description = data.description;
+      if (data.amount !== undefined) fields.amount = data.amount;
+      if (data.categoryId !== undefined) fields.category_id = data.categoryId;
+      if (data.accountId !== undefined) fields.account_id = data.accountId;
+      await updateTransacaoParceladaGroup(installmentId, fields as Parameters<typeof updateTransacaoParceladaGroup>[1], user.id);
+      await atualizarDados();
+      notif.transacaoAtualizada();
     } catch (error) {
       notif.erroTransacao();
     }
@@ -496,6 +521,7 @@ export const FinancasProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         updateTransaction: atualizarTransacao,
         deleteTransaction: removerTransacao,
         deleteInstallmentGroup: removerGrupoParcelas,
+        updateInstallmentGroup: atualizarGrupoParcelas,
         addMonthlyIncome: adicionarReceitaMensal,
         updateMonthlyIncome: atualizarReceitaMensal,
         deleteMonthlyIncome: removerReceitaMensal,

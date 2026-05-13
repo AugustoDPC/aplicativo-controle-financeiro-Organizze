@@ -157,6 +157,70 @@ export const FormularioAdicionarTransacao = ({ onClose }: FormularioAdicionarTra
             )}
           />
 
+          {/* Checkbox parcelamento — logo abaixo do valor */}
+          {transactionType === "expense" && (
+            <FormField
+              control={form.control}
+              name="isParcelada"
+              render={({ field }) => (
+                <FormItem className="flex items-center gap-3 rounded-lg border p-3 bg-muted/40">
+                  <FormControl>
+                    <Checkbox
+                      checked={field.value}
+                      onCheckedChange={(checked) => {
+                        field.onChange(checked);
+                        if (!checked) form.setValue("installments", undefined);
+                      }}
+                    />
+                  </FormControl>
+                  <div className="flex items-center gap-2 leading-none">
+                    <CreditCard className="w-4 h-4 text-muted-foreground" />
+                    <FormLabel className="cursor-pointer font-medium m-0">
+                      Essa despesa é parcelada
+                    </FormLabel>
+                  </div>
+                </FormItem>
+              )}
+            />
+          )}
+
+          {/* Campos de parcelamento */}
+          {isParcelada && (
+            <>
+              <FormField
+                control={form.control}
+                name="installments"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Número de parcelas</FormLabel>
+                    <FormControl>
+                      <Input
+                        type="number"
+                        min="2"
+                        max="48"
+                        placeholder="Ex: 12"
+                        {...field}
+                        value={field.value ?? ""}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              {installments >= 2 && amount > 0 && (
+                <div className="p-3 bg-blue-50 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-800 rounded-lg">
+                  <p className="text-sm text-blue-800 dark:text-blue-300">
+                    <strong>Valor por parcela:</strong> {formatCurrency(installmentAmount)}
+                  </p>
+                  <p className="text-xs text-blue-600 dark:text-blue-400 mt-1">
+                    {installments}x de {formatCurrency(installmentAmount)}
+                  </p>
+                </div>
+              )}
+            </>
+          )}
+
           <FormField
             control={form.control}
             name="date"
@@ -222,71 +286,6 @@ export const FormularioAdicionarTransacao = ({ onClose }: FormularioAdicionarTra
                 </FormItem>
               )}
             />
-          )}
-
-          {/* Checkbox parcelamento */}
-          {transactionType === "expense" && (
-            <FormField
-              control={form.control}
-              name="isParcelada"
-              render={({ field }) => (
-                <FormItem className="flex items-center gap-3 rounded-lg border p-3 bg-muted/40">
-                  <FormControl>
-                    <Checkbox
-                      checked={field.value}
-                      onCheckedChange={(checked) => {
-                        field.onChange(checked);
-                        // Limpa installments ao desmarcar
-                        if (!checked) form.setValue("installments", undefined);
-                      }}
-                    />
-                  </FormControl>
-                  <div className="flex items-center gap-2 leading-none">
-                    <CreditCard className="w-4 h-4 text-muted-foreground" />
-                    <FormLabel className="cursor-pointer font-medium m-0">
-                      Essa despesa é parcelada
-                    </FormLabel>
-                  </div>
-                </FormItem>
-              )}
-            />
-          )}
-
-          {/* Campos de parcelamento */}
-          {isParcelada && (
-            <>
-              <FormField
-                control={form.control}
-                name="installments"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Número de parcelas</FormLabel>
-                    <FormControl>
-                      <Input
-                        type="number"
-                        min="2"
-                        max="48"
-                        placeholder="Ex: 12"
-                        {...field}
-                        value={field.value ?? ""}
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
-              {installments >= 2 && amount > 0 && (
-                <div className="p-3 bg-blue-50 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-800 rounded-lg">
-                  <p className="text-sm text-blue-800 dark:text-blue-300">
-                    <strong>Valor por parcela:</strong> {formatCurrency(installmentAmount)}
-                  </p>
-                  <p className="text-xs text-blue-600 dark:text-blue-400 mt-1">
-                    {installments}x de {formatCurrency(installmentAmount)}
-                  </p>
-                </div>
-              )}
-            </>
           )}
 
           {/* Checkbox recorrente — só para transações simples */}
