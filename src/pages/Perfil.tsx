@@ -29,7 +29,7 @@ interface PerfilUsuario {
 
 export default function Perfil() {
   const [perfil, setPerfil] = useState<PerfilUsuario>({
-    name: "user!",
+    name: "",
     avatar: ""
   });
   const [isEditing, setIsEditing] = useState(false);
