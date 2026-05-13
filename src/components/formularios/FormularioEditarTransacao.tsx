@@ -121,7 +121,6 @@ export const FormularioEditarTransacao = ({ transaction, onClose }: FormularioEd
         }
       }
 
-      toast({ title: "Sucesso", description: "Transação atualizada com sucesso!" });
       onClose();
     } catch (error) {
       toast({ title: "Erro", description: "Erro ao atualizar transação", variant: "destructive" });
