@@ -1,16 +1,15 @@
-import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useFinancas } from "@/contexts/FinancasContext";
 import { Transaction, CategoryType } from "@/types/finance";
-import { getCategoryById } from "@/services/storageService";
 import { useToast } from "@/hooks/use-toast";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { RefreshCw } from "lucide-react";
 
 interface FormularioEditarTransacaoProps {
   transaction: Transaction;
@@ -23,6 +22,7 @@ const formSchema = z.object({
   date: z.string(),
   categoryId: z.string(),
   accountId: z.string(),
+  isRecurring: z.boolean().default(false),
   installments: z.object({
     total: z.union([z.number().min(1, "Total de parcelas deve ser pelo menos 1"), z.string()]).optional(),
     current: z.union([z.number().min(1, "Parcela atual deve ser pelo menos 1"), z.string()]).optional(),
@@ -43,6 +43,7 @@ export const FormularioEditarTransacao = ({ transaction, onClose }: FormularioEd
       date: transaction.date,
       categoryId: transaction.categoryId,
       accountId: transaction.accountId,
+      isRecurring: transaction.isRecurring ?? false,
       installments: transaction.installments,
     },
   });
@@ -56,6 +57,7 @@ export const FormularioEditarTransacao = ({ transaction, onClose }: FormularioEd
         date: values.date,
         categoryId: values.categoryId as CategoryType,
         accountId: values.accountId,
+        isRecurring: values.isRecurring,
         installments: transaction.installments,
       };
 
@@ -202,6 +204,28 @@ export const FormularioEditarTransacao = ({ transaction, onClose }: FormularioEd
               </p>
             </div>
           )}
+
+          {/* Checkbox — transação fixa */}
+          <FormField
+            control={form.control}
+            name="isRecurring"
+            render={({ field }) => (
+              <FormItem className="flex items-center gap-3 rounded-lg border p-3 bg-muted/40">
+                <FormControl>
+                  <Checkbox
+                    checked={field.value}
+                    onCheckedChange={field.onChange}
+                  />
+                </FormControl>
+                <div className="flex items-center gap-2 leading-none">
+                  <RefreshCw className="w-4 h-4 text-muted-foreground" />
+                  <FormLabel className="cursor-pointer font-medium m-0">
+                    Conta fixa (recorrente todo mês)
+                  </FormLabel>
+                </div>
+              </FormItem>
+            )}
+          />
 
           <div className="flex gap-2 pt-4">
             <Button type="button" variant="outline" onClick={onClose} className="flex-1">
