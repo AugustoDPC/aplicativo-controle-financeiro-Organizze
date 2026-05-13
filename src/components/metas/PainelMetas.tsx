@@ -209,20 +209,6 @@ export function PainelMetas() {
           </DialogHeader>
           <div className="space-y-4 pt-2">
             <div className="space-y-1">
-              <Label>Tipo</Label>
-              <Select
-                value={form.tipo}
-                onValueChange={v => setForm(f => ({ ...f, tipo: v as TipoMeta, categoryId: "" }))}
-              >
-                <SelectTrigger><SelectValue /></SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="limite_categoria">Limite mensal por categoria</SelectItem>
-                  <SelectItem value="economia">Meta de economia (acumulado)</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-
-            <div className="space-y-1">
               <Label>Nome</Label>
               <Input
                 value={form.nome}

@@ -135,11 +135,12 @@ export const FinancasProvider: React.FC<{ children: React.ReactNode }> = ({ chil
           .filter((t) => t.type === "expense" && t.categoryId === meta.categoryId)
           .reduce((s, t) => s + t.amount, 0);
       } else {
+        // Meta de economia: soma o valor absoluto de todas as transações
+        // da categoria vinculada, ao longo de todos os meses.
         if (meta.categoryId) {
           valorAtual = txAtuais
             .filter(t => t.categoryId === meta.categoryId)
-            .reduce((s, t) => s + (t.type === "income" ? t.amount : -t.amount), 0);
-          valorAtual = Math.max(0, valorAtual);
+            .reduce((s, t) => s + t.amount, 0);
         } else {
           valorAtual = Math.max(0, totalIncome - totalExpenses);
         }
