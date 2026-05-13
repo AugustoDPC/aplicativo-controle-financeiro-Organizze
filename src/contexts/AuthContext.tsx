@@ -5,7 +5,7 @@ import { supabase } from "@/lib/supabase";
 interface AuthContextType {
   user: User | null;
   loading: boolean;
-  signIn: (email: string, password: string) => Promise<{ error: Error | null }>;
+  signIn: (email: string, password: string, lembrar?: boolean) => Promise<{ error: Error | null }>;
   signUp: (email: string, password: string) => Promise<{ error: Error | null }>;
   signOut: () => Promise<void>;
   deleteAccount: () => Promise<{ error: Error | null }>;
@@ -19,7 +19,18 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data: { session } }) => {
-      setUser(session?.user ?? null);
+      const naoLembrar = localStorage.getItem('organizze_no_remember');
+      const mesmaAba = sessionStorage.getItem('organizze_session_alive');
+
+      if (session && naoLembrar && !mesmaAba) {
+        // Browser reaberto sem "lembrar-me": encerrar sessão
+        localStorage.removeItem('organizze_no_remember');
+        supabase.auth.signOut();
+        setUser(null);
+      } else {
+        if (session) sessionStorage.setItem('organizze_session_alive', '1');
+        setUser(session?.user ?? null);
+      }
       setLoading(false);
     });
 
@@ -31,8 +42,16 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     return () => subscription.unsubscribe();
   }, []);
 
-  const signIn = async (email: string, password: string) => {
+  const signIn = async (email: string, password: string, lembrar = true) => {
     const { error } = await supabase.auth.signInWithPassword({ email, password });
+    if (!error) {
+      if (!lembrar) {
+        localStorage.setItem('organizze_no_remember', '1');
+      } else {
+        localStorage.removeItem('organizze_no_remember');
+      }
+      sessionStorage.setItem('organizze_session_alive', '1');
+    }
     return { error };
   };
 

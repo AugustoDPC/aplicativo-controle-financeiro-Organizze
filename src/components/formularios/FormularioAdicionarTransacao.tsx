@@ -5,6 +5,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import {
   Form,
   FormControl,
@@ -21,8 +22,9 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { format } from "date-fns";
+import { RefreshCw } from "lucide-react";
 
 interface FormularioAdicionarTransacaoProps {
   onClose: () => void;
@@ -35,6 +37,7 @@ const formSchema = z.object({
   categoryId: z.string().min(1, { message: "Categoria é obrigatória" }),
   accountId: z.string().min(1, { message: "Conta é obrigatória" }),
   type: z.enum(["income", "expense"]),
+  isRecurring: z.boolean().default(false),
 });
 
 export const FormularioAdicionarTransacao = ({ onClose }: FormularioAdicionarTransacaoProps) => {
@@ -49,23 +52,22 @@ export const FormularioAdicionarTransacao = ({ onClose }: FormularioAdicionarTra
       categoryId: "other",
       accountId: contas.length > 0 ? contas[0].id : "",
       type: "expense",
+      isRecurring: false,
     },
   });
 
   const transactionType = form.watch("type");
 
   const onSubmit = (values: z.infer<typeof formSchema>) => {
-    // Cria o objeto de transação com todos os campos obrigatórios explicitamente.
-    const transactionData = {
+    addTransaction({
       description: values.description,
       amount: values.amount,
       date: values.date,
       categoryId: values.categoryId as CategoryType,
       accountId: values.accountId,
       type: values.type,
-    };
-    
-    addTransaction(transactionData);
+      isRecurring: values.isRecurring,
+    });
     onClose();
   };
 
@@ -198,7 +200,29 @@ export const FormularioAdicionarTransacao = ({ onClose }: FormularioAdicionarTra
             />
           )}
 
-          <div className="flex justify-end gap-2 pt-4">
+          {/* Checkbox — transação fixa */}
+          <FormField
+            control={form.control}
+            name="isRecurring"
+            render={({ field }) => (
+              <FormItem className="flex items-center gap-3 rounded-lg border p-3 bg-muted/40">
+                <FormControl>
+                  <Checkbox
+                    checked={field.value}
+                    onCheckedChange={field.onChange}
+                  />
+                </FormControl>
+                <div className="flex items-center gap-2 leading-none">
+                  <RefreshCw className="w-4 h-4 text-muted-foreground" />
+                  <FormLabel className="cursor-pointer font-medium m-0">
+                    Conta fixa (recorrente todo mês)
+                  </FormLabel>
+                </div>
+              </FormItem>
+            )}
+          />
+
+          <div className="flex justify-end gap-2 pt-2">
             <Button variant="outline" type="button" onClick={onClose}>
               Cancelar
             </Button>
