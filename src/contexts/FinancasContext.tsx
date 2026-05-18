@@ -11,7 +11,7 @@ import {
 import { defaultCategories } from "../services/categoriasService";
 import { getContas, addConta, updateConta, deleteConta } from "../services/supabase/contasSupabase";
 import { getCategorias, addCategoria as addCategoriaSupabase, updateCategoria as updateCategoriaSupabase, deleteCategoria as deleteCategoriaSupabase } from "../services/supabase/categoriasSupabase";
-import { getTransacoes, addTransacao, addTransacaoParcelada, updateTransacao, deleteTransacao, deleteTransacaoParceladaGroup, updateTransacaoParceladaGroup } from "../services/supabase/transacoesSupabase";
+import { getTransacoes, addTransacao, addTransacaoParcelada, updateTransacao, deleteTransacao, deleteTransacaoParceladaGroup, updateTransacaoParceladaGroup, updateTransacaoDate } from "../services/supabase/transacoesSupabase";
 import { getReceitas, addReceita, updateReceita, deleteReceita } from "../services/supabase/receitasSupabase";
 import { getMetas as getMetasSupabase, addMeta as addMetaSupabase, updateMeta as updateMetaSupabase, deleteMeta as deleteMetaSupabase } from "../services/supabase/metasSupabase";
 import { obterMesAno } from "@/utils/datas";
@@ -73,6 +73,7 @@ interface FinancasContextType {
     categoryId?: string;
     accountId?: string;
   }) => Promise<void>;
+  reordenarParcelamento: (installmentId: string, installmentCurrent: number, newDate: string) => Promise<void>;
   addMonthlyIncome: (income: Omit<MonthlyIncome, "id">) => Promise<void>;
   updateMonthlyIncome: (income: MonthlyIncome) => Promise<void>;
   deleteMonthlyIncome: (incomeId: string) => Promise<void>;
@@ -86,6 +87,17 @@ interface FinancasContextType {
 }
 
 const FinancasContext = createContext<FinancasContextType | undefined>(undefined);
+
+// Soma N meses a uma data "YYYY-MM-DD", respeitando o último dia do mês destino.
+function somarMeses(dateStr: string, meses: number): string {
+  const [y, m, d] = dateStr.split("-").map(Number);
+  const totalMeses = (m - 1) + meses;
+  const novoAno = y + Math.floor(totalMeses / 12);
+  const novoMes = ((totalMeses % 12) + 12) % 12; // 0-based
+  const ultimoDia = new Date(novoAno, novoMes + 1, 0).getDate();
+  const novoDia = Math.min(d, ultimoDia);
+  return `${novoAno}-${String(novoMes + 1).padStart(2, "0")}-${String(novoDia).padStart(2, "0")}`;
+}
 
 export const FinancasProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { user } = useAuth();
@@ -407,6 +419,26 @@ export const FinancasProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     }
   };
 
+  const reordenarParcelamento = async (
+    installmentId: string,
+    installmentCurrent: number,
+    newDate: string,
+  ) => {
+    if (!user?.id) return;
+    try {
+      const parcelas = transacoes.filter(t => t.installments?.installmentId === installmentId);
+      for (const parcela of parcelas) {
+        const offset = parcela.installments!.current - installmentCurrent;
+        const novaData = somarMeses(newDate, offset);
+        await updateTransacaoDate(parcela.id, novaData, user.id);
+      }
+      await atualizarDados();
+      notif.transacaoAtualizada();
+    } catch (error) {
+      notif.erroTransacao();
+    }
+  };
+
   const adicionarReceitaMensal = async (income: Omit<MonthlyIncome, "id">) => {
     if (!user?.id) return;
     try {
@@ -530,6 +562,7 @@ export const FinancasProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         deleteTransaction: removerTransacao,
         deleteInstallmentGroup: removerGrupoParcelas,
         updateInstallmentGroup: atualizarGrupoParcelas,
+        reordenarParcelamento: reordenarParcelamento,
         addMonthlyIncome: adicionarReceitaMensal,
         updateMonthlyIncome: atualizarReceitaMensal,
         deleteMonthlyIncome: removerReceitaMensal,

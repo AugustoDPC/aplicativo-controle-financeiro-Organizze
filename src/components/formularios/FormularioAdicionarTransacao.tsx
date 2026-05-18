@@ -228,7 +228,12 @@ export const FormularioAdicionarTransacao = ({ onClose }: FormularioAdicionarTra
               <FormItem>
                 <FormLabel>{isParcelada ? "Data da primeira parcela" : "Data"}</FormLabel>
                 <FormControl>
-                  <Input type="date" {...field} />
+                  <Input
+                    type="date"
+                    className="cursor-pointer"
+                    onClick={(e) => { try { (e.target as HTMLInputElement).showPicker(); } catch {} }}
+                    {...field}
+                  />
                 </FormControl>
                 <FormMessage />
               </FormItem>

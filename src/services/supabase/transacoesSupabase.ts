@@ -171,6 +171,16 @@ export const deleteTransacaoParceladaGroup = async (installmentId: string, userI
   if (error) throw error;
 };
 
+export const updateTransacaoDate = async (id: string, date: string, userId: string): Promise<void> => {
+  const { error } = await supabase
+    .from("transacoes")
+    .update({ date })
+    .eq("id", id)
+    .eq("user_id", userId);
+
+  if (error) throw error;
+};
+
 export const updateTransacaoParceladaGroup = async (
   installmentId: string,
   fields: { description?: string; category_id?: string; account_id?: string; amount?: number },
