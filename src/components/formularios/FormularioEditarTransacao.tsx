@@ -27,7 +27,7 @@ const formSchema = z.object({
 });
 
 export const FormularioEditarTransacao = ({ transaction, onClose }: FormularioEditarTransacaoProps) => {
-  const { contas, updateTransaction, addTransaction, updateInstallmentGroup, categorias } = useFinancas();
+  const { contas, updateTransaction, addTransaction, updateInstallmentGroup, reordenarParcelamento, categorias } = useFinancas();
   const { toast } = useToast();
 
   const isInstallment = !!transaction.installments;
@@ -54,6 +54,14 @@ export const FormularioEditarTransacao = ({ transaction, onClose }: FormularioEd
           categoryId: values.categoryId,
           accountId: values.accountId,
         });
+
+        if (values.date !== dateParaSalvar) {
+          await reordenarParcelamento(
+            transaction.installments.installmentId,
+            transaction.installments.current,
+            values.date,
+          );
+        }
       } else {
         const wasRecurring = transaction.isRecurring === true;
         const willBeRecurring = values.isRecurring;
@@ -76,7 +84,7 @@ export const FormularioEditarTransacao = ({ transaction, onClose }: FormularioEd
             ...transaction,
             description: values.description,
             amount: values.amount,
-            date: dateParaSalvar,
+            date: mesVisualizado === mesOriginal ? values.date : dateParaSalvar,
             categoryId: values.categoryId as CategoryType,
             accountId: values.accountId,
             isRecurring: isRecurringFinal,
@@ -110,7 +118,7 @@ export const FormularioEditarTransacao = ({ transaction, onClose }: FormularioEd
             ...transaction,
             description: values.description,
             amount: values.amount,
-            date: dateParaSalvar,
+            date: values.date,
             categoryId: values.categoryId as CategoryType,
             accountId: values.accountId,
             isRecurring: isRecurringFinal,
@@ -135,6 +143,12 @@ export const FormularioEditarTransacao = ({ transaction, onClose }: FormularioEd
       </div>
     );
   }
+
+  const openDatePicker = (e: React.MouseEvent<HTMLInputElement>) => {
+    try {
+      (e.target as HTMLInputElement).showPicker();
+    } catch {}
+  };
 
   return (
     <div className="p-6">
@@ -176,21 +190,24 @@ export const FormularioEditarTransacao = ({ transaction, onClose }: FormularioEd
             )}
           />
 
-          {!isInstallment && (
-            <FormField
-              control={form.control}
-              name="date"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Data</FormLabel>
-                  <FormControl>
-                    <Input type="date" {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-          )}
+          <FormField
+            control={form.control}
+            name="date"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>{isInstallment ? "Data da parcela (reorganiza grupo)" : "Data"}</FormLabel>
+                <FormControl>
+                  <Input
+                    type="date"
+                    className="cursor-pointer"
+                    onClick={openDatePicker}
+                    {...field}
+                  />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
 
           <FormField
             control={form.control}
@@ -251,6 +268,7 @@ export const FormularioEditarTransacao = ({ transaction, onClose }: FormularioEd
               </p>
               <p className="text-xs text-blue-600 dark:text-blue-400 mt-1">
                 Descrição, valor, conta e categoria serão atualizados em todas as parcelas.
+                Alterar a data reorganiza todas as datas do grupo.
               </p>
             </div>
           )}
